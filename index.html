@@ -398,6 +398,14 @@ td.num{font-size:16px;white-space:nowrap}
 .p-next-n{font-weight:700;font-size:17px;line-height:1.25}
 details.p-how{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 14px 12px}
 details.p-how summary{cursor:pointer;font-weight:600;color:var(--plumb);padding:8px 0 4px}
+.more-block{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px}
+.more-block>summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}
+.more-block>summary::-webkit-details-marker{display:none}
+.more-block>summary small{color:var(--muted)}
+.more-block[open]>summary{margin-bottom:14px}
+.run-list li.cur{font-weight:700;color:var(--ink)}
+.run-list li.done{color:var(--muted)}
+.run-list li.done::after{content:" ✓"}
 
 .ring-wrap.sm{width:min(170px,46vw)}
 .ring-wrap.sm .ring-n{font-size:54px}
@@ -886,6 +894,15 @@ const MICRO = [
   { fig: 'mollets_t', t: 'Pointes de pieds', target: 'Mollets', dose: '10 fois', how: 'Monte sur la pointe des pieds, redescends lentement.', segs: [{ l: '10 montées', s: 15 }] },
   { fig: 'p_hipstand', t: 'Fléchisseurs de hanche', target: 'Psoas, droit fémoral', dose: '15 s par côté', how: "Debout, une jambe derrière, fesse serrée, bassin basculé vers l'arrière.", segs: [{ l: 'Jambe gauche derrière', s: 15 }, { l: 'Jambe droite derrière', s: 15 }] },
 ];
+/* Routine au lit : cou avancé (tête en avant), 5 min, au réveil ou au coucher */
+const LIT = [
+  { fig: 'l_menton', t: 'Menton rentré, sur le dos', target: 'Muscles profonds du cou', dose: '8 × 5 s', how: "Sur le dos, sans oreiller ou avec un oreiller plat, genoux pliés. Rentre le menton comme pour faire un double menton : l'arrière de la tête glisse sur le lit sans se soulever. Tiens 5 s, relâche.", segs: holdRest(8, 5, 3) },
+  { fig: 'l_tete', t: 'Tête décollée, menton rentré', target: 'Muscles profonds du cou (endurance)', dose: '4 × 10 s', how: "Garde le menton rentré, puis décolle la tête du lit de 2 cm seulement, comme si tu tenais un œuf entre le menton et le cou. Tiens 10 s en respirant. Si le cou tremble ou si le menton avance, repose la tête.", segs: holdRest(4, 10, 6) },
+  { fig: 'l_ouvert', t: 'Poitrine ouverte sur une serviette roulée', target: 'Pectoraux, haut du dos', dose: '1 min', how: "Roule une serviette ou un pagne en boudin et place-le sous ta colonne, dans la longueur, de la tête au milieu du dos. Bras ouverts en « W », paumes vers le haut, menton un peu rentré. Laisse les épaules descendre vers le lit et respire.", segs: [{ l: 'Bras en W, respire', s: 60 }] },
+  { fig: 'l_w', t: '« W » à plat ventre, menton rentré', target: 'Trapèzes moyen et inférieur', dose: '10 fois', how: "À plat ventre, front posé sur une petite serviette, menton rentré, regard vers le lit. Bras en « W » le long du corps : décolle coudes et mains du lit en serrant les omoplates vers le bas, tiens 2 s, repose.", segs: [{ l: '10 « W », 2 s en haut', s: 45 }] },
+  { fig: 'w_book', mv: 'w:book', t: 'Livre ouvert, sur le côté', target: 'Haut du dos, poitrine', dose: '30 s par côté', how: "Sur le côté, genoux pliés l'un sur l'autre, bras tendus devant toi. Ouvre le bras du dessus vers l'arrière en le suivant des yeux, puis reviens, doucement.", segs: sides(30) },
+  { fig: 'p_trap', mv: 'p_trap', t: 'Étirement du cou, sur le dos', target: 'Trapèze supérieur, côté du cou', dose: '20 s par côté', how: "Sur le dos, menton rentré. Incline doucement l'oreille vers l'épaule, une main posée sur la tête sans tirer, l'autre main glissée sous la fesse pour garder l'épaule basse.", segs: sides(20) },
+];
 /* ---------- Cardio : séances guidées, avec ou sans sauts ---------- */
 const CM = {
   marche: { fig: 'c_marche', t: 'Marche genoux hauts', target: 'Cœur, fessiers, abdos', how: "Sur place, monte les genoux à hauteur de hanche en alternance, bras qui accompagnent, dos droit. Pose le pied doucement, sans taper." },
@@ -915,6 +932,89 @@ const CARDIO = {
   marche: { name: 'Marche rapide ou escaliers', mins: 30, tag: 'Dehors ou dans un couloir', desc: "5 min tranquille, 5 fois 3 min rapide + 1 min très rapide (ou escaliers), puis 5 min de retour. Garde l'appli ouverte : elle sonne aux changements.",
     steps: [cBlock('rapide', 5, 'Tranquille pour chauffer')].concat([1, 2, 3, 4, 5].map((i) => Object.assign({}, CM.rapide, { t: `Intervalle ${i} sur 5`, dose: '3 min + 1 min', segs: [{ l: 'Rapide : tu peux parler', s: 180 }, { l: 'Très rapide ou escaliers', s: 60 }] })), [cBlock('rapide', 5, 'Retour au calme')]) },
 };
+/* ---------- Course à la Corniche : 1 fois par semaine, en partant de zéro ---------- */
+CM.course = { fig: 'c_marche', mv: 'c:course', t: 'Course lente', target: 'Cœur, endurance', how: "Petites foulées, pieds qui se posent sous toi, épaules basses, bras souples. Allure où tu peux dire une phrase courte : si tu ne peux plus parler, ralentis ou marche." };
+const RUN_START = '2026-12-07';
+const RUN = [ // une étape par course ; on ne passe à la suivante que si la course s'est bien passée
+  { run: 60, walk: 120, n: 8 }, { run: 90, walk: 120, n: 7 }, { run: 120, walk: 120, n: 6 }, { run: 180, walk: 120, n: 5 },
+  { run: 240, walk: 120, n: 4 }, { run: 300, walk: 120, n: 4 }, { run: 420, walk: 120, n: 3 }, { run: 600, walk: 120, n: 2 },
+  { run: 720, walk: 120, n: 2 }, { run: 900, walk: 120, n: 1, then: 480 }, { run: 1200, n: 1 }, { run: 1500, n: 1 }, { run: 1800, n: 1 },
+];
+const durTxt = (s) => (s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) : ''));
+const runLvl = () => Math.max(0, Math.min(RUN.length - 1, Math.floor(+S.settings.runLvl) || 0));
+const runDay = () => { const d = Math.floor(+S.settings.runDay); return d >= 0 && d <= 6 ? d : 3; };
+const runProg = () => (S.settings.prog || 'course') === 'course';
+const runStartKey = () => S.settings.runStart || RUN_START;
+const runMode = (d = new Date()) => runProg() && keyOf(d) >= runStartKey();
+function runDesc(i) { const r = RUN[i]; if (r.then) return `${durTxt(r.run)} de course, ${durTxt(r.walk)} de marche, puis ${durTxt(r.then)} de course`; if (!r.walk) return `${durTxt(r.run)} de course sans t'arrêter`; return `${r.n} fois ${durTxt(r.run)} de course et ${durTxt(r.walk)} de marche`; }
+function runMins(i) { const r = RUN[i]; const core = r.then ? r.run + r.walk + r.then : r.walk ? r.n * r.run + (r.n - 1) * r.walk : r.run; return Math.round((core + 300 + 300 + 180) / 60); }
+function runSteps(i) {
+  const r = RUN[i];
+  const run = (t, s, more) => Object.assign({}, CM.course, { t, dose: durTxt(s) + (more ? ' + ' + durTxt(more) + ' de marche' : ''), segs: [{ l: 'Cours doucement', s }].concat(more ? [{ l: 'Marche, reprends ton souffle', s: more, rest: true }] : []) });
+  const out = [Object.assign(cBlock('rapide', 5, 'Marche rapide pour chauffer'), { t: 'Échauffement : marche rapide' })];
+  if (r.then) out.push(run('Course lente · 1 sur 2', r.run, r.walk), run('Course lente · 2 sur 2', r.then));
+  else if (!r.walk) out.push(run("Course lente sans t'arrêter", r.run));
+  else for (let k = 1; k <= r.n; k++) out.push(run(`Course lente · ${k} sur ${r.n}`, r.run, k < r.n ? r.walk : 0));
+  out.push(Object.assign({}, CM.rapide, { t: 'Retour au calme', how: 'Marche de plus en plus lentement et respire profondément.', dose: '5 min', segs: [{ l: 'Marche tranquille', s: 300, rest: true }] }));
+  out.push({ fig: 'p_fente', mv: 'p_fente', t: 'Étirements doux', target: 'Mollets, avant des hanches', how: "Mains contre un mur ou le parapet : une jambe tendue derrière, talon au sol, pour le mollet. Puis fente basse, fesse serrée, pour l'avant de la hanche. Sans forcer, en respirant.", dose: '3 min', segs: [{ l: 'Mollet gauche', s: 30 }, { l: 'Mollet droit', s: 30 }, { l: 'Avant de la hanche gauche', s: 40 }, { l: 'Avant de la hanche droite', s: 40 }, { l: "Respire, c'est fini", s: 20, rest: true }] });
+  return out;
+}
+const RUN_TIPS = [
+  ['Quand', 'Après 17 h, quand le soleil baisse. Rentre avant la nuit (vers 18 h 45) ou porte des vêtements clairs.'],
+  ['Eau', 'Bois un verre avant de partir et emporte une petite bouteille.'],
+  ['Chaussures', 'Des baskets qui tiennent bien le pied, pas de sandales.'],
+  ['Allure', "Tu dois pouvoir dire une phrase courte. Si tu ne peux plus parler, ralentis ou marche : c'est normal au début."],
+  ['Sécurité', "Reste sur le trottoir, téléphone sur toi. À deux, c'est plus motivant."],
+  ['Règles ou fatigue', "Fais la même étape en marchant plus, ou refais l'étape d'avant."],
+  ['Fuites urinaires', "Reste plus longtemps aux étapes marche-course et continue les exercices du périnée : la course viendra."],
+  ['Stop', 'Douleur dans la poitrine, vertige ou malaise : arrête-toi et marche. Si ça ne passe pas, consulte.'],
+];
+function weekRun(d = new Date()) { const s = weekStart(d); for (let i = 0; i < 7; i++) { const h = getHab(keyOf(addDays(s, i))); if (h.run) return h.run; } return 0; }
+function nextRunDate(from = new Date()) { const start = parseKey(runStartKey()); let d = new Date(from.getFullYear(), from.getMonth(), from.getDate()); if (d < start) d = start; for (let i = 0; i < 8; i++) { if (d.getDay() === runDay()) return d; d = addDays(d, 1); } return d; }
+function runDotsHTML() { const L = runLvl(); return `<div class="weeks" role="img" aria-label="Course : étape ${L + 1} sur ${RUN.length}"><div class="wk-row">${RUN.map((_, i) => `<span class="wk p-constr${i === L ? ' cur' : i > L ? ' fut' : ''}" title="Étape ${i + 1}"></span>`).join('')}</div><div class="wk-legend"><span>Objectif : 30 min de course sans t'arrêter</span></div></div>`; }
+function runCard(eyebrow) {
+  const L = runLvl();
+  return `<article class="card feature">
+    <div><p class="eyebrow">${esc(eyebrow)}</p><h2 class="sess-h">Course à la Corniche</h2><p class="small muted">Étape ${L + 1} sur ${RUN.length} : ${esc(runDesc(L))}.</p></div>
+    <p class="meta-line"><span>${ICON.timer}${runMins(L)} min</span><span>5 min de marche avant et après</span></p>
+    <button class="btn primary block big" data-action="run-start">Lancer la course</button>
+    <p class="small muted">Garde l'appli ouverte : elle sonne et te dit quand courir et quand marcher.</p>
+    <button class="btn block" data-action="tab" data-tab="seances">Conseils et étapes</button>
+  </article>`;
+}
+function runRestCard() {
+  const L = runLvl(); const wr = weekRun();
+  return `<article class="card">
+    <p class="eyebrow">${wr ? 'Course de la semaine faite' : "Pas de course aujourd'hui"}</p><h2>${wr ? 'Bravo, repos' : 'Repos'}</h2>
+    <p class="small muted">Routine au lit et micro-pauses quand même. Prochaine course : ${esc(fmtDate(nextRunDate(addDays(new Date(), 1))))}, après 17 h · étape ${L + 1} : ${esc(runDesc(L))}.</p>
+    ${wr ? '' : `<button class="btn block" data-action="run-start">Courir aujourd'hui à la place</button>`}
+  </article>`;
+}
+function runDoneCard() {
+  const h = getHab(keyOf()); const L = runLvl(); const feel = { easy: 'facile', ok: 'juste bien', hard: 'trop dure' }[h.runFeel] || '';
+  return `<article class="card feature">
+    <p class="eyebrow">Faite aujourd'hui</p><h2>Course à la Corniche</h2>
+    <p class="small">Étape ${h.run} faite${feel ? ' · ' + feel : ''}. Prochaine course : ${esc(fmtDate(nextRunDate(addDays(new Date(), 1))))}, étape ${L + 1} : ${esc(runDesc(L))}.</p>
+  </article>`;
+}
+function runSecHTML() {
+  const L = runLvl(); const soon = keyOf(new Date()) < runStartKey();
+  return `<section class="sec-head"><p class="eyebrow">Séances</p><h1 class="h1">Bouger</h1><p class="lead">Ton programme : une course par semaine à la Corniche, en partant de zéro. On alterne course lente et marche, et on avance d'une étape quand la course s'est bien passée.</p></section>
+  <article class="card feature"><div><p class="eyebrow">${soon ? 'À partir du ' + esc(fmtDate(parseKey(runStartKey()))) : 'Ton programme'} · chaque ${esc(JOURS[runDay()])} après 17 h</p><h2>Course à la Corniche</h2><p class="small">Étape ${L + 1} sur ${RUN.length} : ${esc(runDesc(L))}. Avec 5 min de marche avant et après, puis 3 min d'étirements : ${runMins(L)} min en tout.</p></div>
+    ${runDotsHTML()}
+    <button class="btn primary block big" data-action="run-start">Lancer la course</button>
+    <p class="small muted">À la fin de chaque course, l'appli te demande comment c'était. Facile ou juste bien : la prochaine passe à l'étape suivante. Trop dur : tu refais la même. Avec une course par semaine, c'est ce rythme qui évite les blessures.</p>
+    <details class="p-how"><summary>Les ${RUN.length} étapes</summary><ol class="plain run-list">${RUN.map((r, i) => `<li class="${i < L ? 'done' : i === L ? 'cur' : ''}">${esc(runDesc(i))}</li>`).join('')}</ol></details>
+    <details class="p-how"><summary>Avant de partir</summary><ul class="plain">${RUN_TIPS.map(([a, b]) => `<li><b>${esc(a)} :</b> ${esc(b)}</li>`).join('')}</ul></details>
+    <details class="p-how"><summary>Voir les mouvements</summary><ol class="ex-list">${[CM.rapide, CM.course].map((s) => `<li>${figHTML(s.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(s.t)}</span><span class="muted small">${esc(s.how)}</span>${demoBtnHTML(s.mv || s.fig)}</div><span></span></li>`).join('')}</ol></details>
+  </article>
+  <details class="more-block"><summary><b>Musculation et cardio à la maison</b><small>Hors programme : seulement si tu en as envie</small></summary><div class="stack more-in">`;
+}
+function runFeelHTML(G) {
+  const nx = runLvl();
+  return `<section class="card"><h3>Comment c'était ?</h3><div class="chips">${[['easy', 'Facile'], ['ok', 'Juste bien'], ['hard', 'Trop dur']].map(([k, l]) => `<button class="chip" data-action="run-feel" data-v="${k}" aria-pressed="${G.feel === k}">${l}</button>`).join('')}</div>
+    <p class="small muted">${G.feel ? `Prochaine course : étape ${nx + 1}, ${esc(runDesc(nx))}.` : "Facile ou juste bien : la prochaine course passe à l'étape suivante. Trop dur : tu refais la même."}</p></section>`;
+}
 const SETUP = [
   ['ecran', 'Livre ou écran à hauteur des yeux', 'Pupitre, ou pile de livres dessous.'],
   ['portable', 'Ordinateur portable surélevé', 'Avec un clavier séparé si possible.'],
@@ -956,9 +1056,9 @@ const FOODS = [
   ["Pâte d'arachide", '2 cuillères à soupe', '8 g'], ['Lait en poudre', '3 cuillères à soupe', '6 g'],
 ];
 const REMINDERS = [
-  ['3h05', 'Routine posture (9 min)', 'Tous les jours, à partir du 19 novembre'],
+  ['3h05', 'Routine au lit (5 min)', 'Tous les jours, au réveil, pour le cou'],
   ['13h30', 'Sieste de 20 à 30 min', 'Tous les jours, à partir du 19 novembre'],
-  ['17h00', 'Séance de musculation', 'Lundi, mercredi, vendredi, à partir du 16 novembre, avec un rappel 15 min avant'],
+  ['17h15', 'Course à la Corniche', 'Chaque mercredi, à partir du 9 décembre'],
   ['21h00', 'Écrans coupés, coucher à 22h', 'Tous les jours, à partir du 19 novembre'],
   ['3h20', 'Mesures du dimanche', 'Chaque dimanche, à partir du 22 novembre'],
 ];
@@ -1052,7 +1152,7 @@ const protRange = () => { const w = S.settings.weightKg || 60; return `${Math.ro
 /* ---------- État et sauvegarde ---------- */
 const LS_KEY = 'aplomb.v1';
 const DEFAULTS = {
-  settings: { startDate: '2026-11-16', weightKg: 60, equipment: 'aucun', days: [1, 3, 5], busy: false, mute: false, voice: true, revise: true, studyMins: 50, setup: {}, updatedAt: 0 },
+  settings: { startDate: '2026-11-16', weightKg: 60, equipment: 'aucun', days: [1, 3, 5], busy: false, mute: false, voice: true, revise: true, studyMins: 50, setup: {}, prog: 'course', runStart: '2026-12-07', runDay: 3, runLvl: 0, updatedAt: 0 },
   habits: { days: {}, updatedAt: 0 },
   measures: { list: [], updatedAt: 0 },
 };
@@ -1336,6 +1436,14 @@ const FIG_STEP = { c_step: 1 };
 const FIG_WALL = { pompes: 88, developpe: 88, kickback_b: 77 };
 const FIG_WALL_L = { pompes_b: 30, developpe_b: 30, mollets_f_h: 40, mollets_f: 40, w_glisses: 52, p_menton: 52, p_pecs: 46 };
 const FIG_MAT = { hipthrust_h: 1, hipthrust_b: 1, frogpump_h: 1, pompes_h: 1, developpe_h: 1, tirage_h: 1, rowing_b: 1, rotext_h: 1, p_thor: 1, p_fente: 1, w_catcow: 1, w_book: 1, hipthrust: 1, frogpump: 1, rowing: 1, yausol: 1, tirage: 1, planche: 1, kickback: 1, rotext: 1, abduction: 1, gainage_l: 1 };
+/* Routine au lit : silhouettes allongées */
+Object.assign(POSES, {
+  l_menton: [BACK, mixP(BACK, { h: [11.5, 64.2] })],
+  l_tete: [BACK, mixP(BACK, { h: [12, 58.5], n: [21, 65] })],
+  l_ouvert: [mixP(BACK, { e: [27, 60], w: [22, 53] }), mixP(BACK, { e: [24, 70.5], w: [15, 71] })],
+  l_w: [mixP(PRONE, { e: [53, 70], w: [61, 70.5] }), mixP(PRONE, { e: [53, 64], w: [61, 63] })],
+});
+Object.assign(FIG_MAT, { l_menton: 1, l_tete: 1, l_ouvert: 1, l_w: 1 });
 const V = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, k) => [a[0] * k, a[1] * k], len: (a) => Math.hypot(a[0], a[1]) || 1 };
 V.norm = (a) => V.mul(a, 1 / V.len(a));
 function figFill(o) {
@@ -1506,29 +1614,32 @@ function viewToday() {
   const now = new Date(); const k = keyOf(now); const P = progInfo(now); const h = getHab(k);
   const planned = S.settings.days.includes(now.getDay());
   const doneToday = sessionsOn(k);
-  const nt = nextType(); const busy = isBusy(nt);
+  const nt = nextType(); const busy = isBusy(nt); const RM = runMode(now);
   let title; let lead;
-  if (P.before) { title = P.daysToStart === 1 ? 'Départ demain' : `Départ dans ${P.daysToStart} jours`; lead = `Le programme commence ${esc(fmtDate(parseKey(S.settings.startDate)))}. En attendant : mesures de départ et routine posture.`; }
+  if (RM) { title = `Course · étape ${runLvl() + 1}<span class="of">/${RUN.length}</span>`; lead = `<b>Chaque ${esc(JOURS[runDay()])} après 17 h, à la Corniche</b> · ${esc(runDesc(runLvl()))}. Et chaque jour, la routine au lit pour le cou.`; }
+  else if (P.before) { title = P.daysToStart === 1 ? 'Départ demain' : `Départ dans ${P.daysToStart} jours`; lead = `Le programme commence ${esc(fmtDate(parseKey(S.settings.startDate)))}. En attendant : mesures de départ et routine posture.`; }
   else if (P.cw === 13) { title = 'Semaine de décharge'; lead = 'Fin du cycle : mêmes exercices, moitié des séries. Le cycle suivant part des variantes plus difficiles.'; }
   else { title = `Semaine ${P.cw}<span class="of">/12</span>`; lead = `<b>${esc(P.phase.name)}</b> · ${esc(P.phase.rr)}. ${esc(P.phase.note)}`; }
-  const hero = `<section class="hero"><p class="eyebrow">${esc(cap(fmtDate(now)))}${P.cycle > 1 ? ' · cycle ' + P.cycle : ''}</p><h1 class="h1">${title}</h1><p class="lead">${lead}</p>${weeksHTML(P)}</section>`;
+  const hero = `<section class="hero"><p class="eyebrow">${esc(cap(fmtDate(now)))}${P.cycle > 1 ? ' · cycle ' + P.cycle : ''}</p><h1 class="h1">${title}</h1><p class="lead">${lead}</p>${RM ? runDotsHTML() : weeksHTML(P)}</section>`;
   let sess;
   if (S.draft) sess = draftCard();
+  else if (RM) sess = h.run ? runDoneCard() : (now.getDay() === runDay() && !weekRun(now)) ? runCard('Course du jour') : runRestCard();
   else if (doneToday.length) sess = doneCard(doneToday[doneToday.length - 1]);
   else if (P.before) sess = prepCard(nt);
   else if (planned) sess = sessionCard(nt, 'Séance du jour');
   else if (now.getDay() === 6 && P.cw >= 5 && !isDeload(P.cw)) sess = sessionCard('C', 'Optionnelle');
   else sess = restCard(nt);
+  const ann = (!RM && runProg() && keyOf(now) < runStartKey()) ? `<article class="card note-card"><div><p class="eyebrow">À partir du ${esc(fmtDate(parseKey(runStartKey())))}</p><h3>Nouveau programme</h3><p class="small muted">Une course à la Corniche chaque ${esc(JOURS[runDay()])} après 17 h, en partant de zéro. Plus de musculation au programme. Et dès maintenant : la routine au lit pour le cou, 5 min par jour.</p></div><button class="btn" data-action="tab" data-tab="seances">Voir la course</button></article>` : '';
   const pauses = h.pauses || 0;
   const items = [
-    { time: '3h05', title: 'Routine posture', sub: "9 min, avant de t'asseoir", done: !!h.posture, act: `<button class="btn sm" data-action="routine-start">${h.posture ? 'Refaire' : 'Lancer'}</button>` },
+    { time: 'Au lit', title: 'Routine au lit', sub: '5 min, pour le cou avancé', done: !!h.posture, act: `<button class="btn sm" data-action="lit-start">${h.posture ? 'Refaire' : 'Lancer'}</button>` },
     { time: '3h-7h', title: 'Micro-pauses', sub: `${pauses} sur 4 · 75 s toutes les 50 min`, done: pauses >= 4, act: '<div class="mini-step"><button data-action="pauses" data-d="-1" aria-label="Retirer une micro-pause">−</button><button data-action="pauses" data-d="1" aria-label="Ajouter une micro-pause">+</button></div>' },
     { time: '13h30', title: 'Sieste', sub: '20 à 30 min, pas après 16h', done: !!h.sieste, act: tickBtn('sieste', h.sieste, 'Sieste faite') },
-    (planned || doneToday.length || S.draft) ? { time: '17h00', title: doneToday.length ? `Séance ${doneToday[doneToday.length - 1].type} faite` : `Séance ${S.draft ? S.draft.type : nt}`, sub: busy ? 'Express, 25 min' : '50 min', done: doneToday.length > 0, act: doneToday.length ? '' : `<button class="btn sm" data-action="${S.draft ? 'resume-session' : 'start-session'}" data-type="${nt}">${S.draft ? 'Reprendre' : 'Lancer'}</button>` } : null,
+    (!RM && (planned || doneToday.length || S.draft)) ? { time: '17h00', title: doneToday.length ? `Séance ${doneToday[doneToday.length - 1].type} faite` : `Séance ${S.draft ? S.draft.type : nt}`, sub: busy ? 'Express, 25 min' : '50 min', done: doneToday.length > 0, act: doneToday.length ? '' : `<button class="btn sm" data-action="${S.draft ? 'resume-session' : 'start-session'}" data-type="${nt}">${S.draft ? 'Reprendre' : 'Lancer'}</button>` } : null,
     { time: '21h00', title: 'Écrans coupés', sub: 'Coucher à 22h au plus tard', done: !!h.ecrans, act: tickBtn('ecrans', h.ecrans, 'Écrans coupés') },
     { time: 'Repas', title: 'Protéines', sub: `${protRange()} sur la journée`, done: !!h.prot, act: tickBtn('prot', h.prot, 'Protéines atteintes') },
     { time: 'Eau', title: 'Hydratation', sub: `${h.eau || 0} verres sur 8 (2 L)`, done: (h.eau || 0) >= 8, act: '<div class="mini-step"><button data-action="eau" data-d="-1" aria-label="Retirer un verre">−</button><button data-action="eau" data-d="1" aria-label="Ajouter un verre">+</button></div>' },
-    { time: 'Cardio', title: 'Cardio', sub: `${cardioWeek()} min sur 150 cette semaine`, done: (h.cardio || 0) > 0, act: '<button class="btn sm" data-action="tab" data-tab="seances">Choisir</button>' },
+    RM ? (() => { const wr = weekRun(now), today = now.getDay() === runDay(); return { time: today ? '17h30' : cap(JOURS_C[runDay()]), title: 'Course à la Corniche', sub: wr ? 'Faite cette semaine' : today ? runMins(runLvl()) + ' min · étape ' + (runLvl() + 1) : 'Cette semaine, ' + JOURS[runDay()] + ' après 17 h', done: !!wr, act: (!wr && today) ? '<button class="btn sm" data-action="run-start">Lancer</button>' : '' }; })() : { time: 'Cardio', title: 'Cardio', sub: `${cardioWeek()} min sur 150 cette semaine`, done: (h.cardio || 0) > 0, act: '<button class="btn sm" data-action="tab" data-tab="seances">Choisir</button>' },
   ].filter(Boolean);
   const doneN = items.filter((i) => i.done).length;
   const dayline = `<section class="day-sec">
@@ -1542,8 +1653,8 @@ function viewToday() {
   const mPrompt = (needBase || sunday) ? `<section class="card note-card"><div><p class="eyebrow">${needBase ? 'Avant de commencer' : 'Dimanche'}</p><h3>${needBase ? 'Prends tes mesures de départ' : 'Mesures du dimanche'}</h3><p class="small muted">10 minutes, à jeun : photos, tests au mur et au sol, mensurations, tests de force.</p></div><button class="btn" data-action="go-measure">Saisir mes mesures</button></section>` : '';
   const reg = !!h.regles; const lp = lastPeriodStart();
   const cycleSub = reg && lp ? `Jour ${dayDiff(parseKey(lp), now) + 1} des règles` : lp ? `Dernières règles : début le ${fmtShort(parseKey(lp))}` : 'Pour adapter la séance à ton énergie';
-  const cycle = `<section class="card"><button class="switch-row" data-action="hab" data-k="regles" aria-pressed="${reg}"><span><b>J'ai mes règles aujourd'hui</b><small>${esc(cycleSub)}</small></span><span class="switch"></span></button>${reg ? `<p class="small">Fais selon ton énergie : séance normale si tu te sens bien, version express si tu es fatiguée ou si tu as mal, routine posture seule si c'est trop dur. Bouger un peu peut soulager les crampes. Pense aux aliments riches en fer.</p><button class="link-btn" data-action="go-guide" data-sec="femmes">Cycle, fer et entraînement</button>` : ''}</section>`;
-  return `<div class="today-grid"><div class="stack col-a">${hero}${sess}${cycle}</div><div class="stack col-b">${dayline}${mPrompt}</div></div>`;
+  const cycle = `<section class="card"><button class="switch-row" data-action="hab" data-k="regles" aria-pressed="${reg}"><span><b>J'ai mes règles aujourd'hui</b><small>${esc(cycleSub)}</small></span><span class="switch"></span></button>${reg ? `<p class="small">Fais selon ton énergie : ${RM ? "course normale si tu te sens bien, plus de marche si tu es fatiguée ou si tu as mal, routine au lit seule si c'est trop dur" : "séance normale si tu te sens bien, version express si tu es fatiguée ou si tu as mal, routine posture seule si c'est trop dur"}. Bouger un peu peut soulager les crampes. Pense aux aliments riches en fer.</p><button class="link-btn" data-action="go-guide" data-sec="femmes">Cycle, fer et entraînement</button>` : ''}</section>`;
+  return `<div class="today-grid"><div class="stack col-a">${hero}${ann}${sess}${cycle}</div><div class="stack col-b">${dayline}${mPrompt}</div></div>`;
 }
 
 /* ---------- Posture ---------- */
@@ -1568,12 +1679,18 @@ function studyHTML() {
 function viewPosture() {
   const h = getHab(keyOf()); const streak = postureStreak();
   return `<div class="stack">
-  <section class="sec-head"><p class="eyebrow">Posture</p><h1 class="h1">Tenir d'aplomb</h1><p class="lead">La posture se corrige surtout entre les séances : 5 minutes le matin, 75 secondes toutes les 50 minutes, un poste de travail réglé.</p></section>
+  <section class="sec-head"><p class="eyebrow">Posture</p><h1 class="h1">Tenir d'aplomb</h1><p class="lead">La posture se corrige surtout entre les séances : 5 minutes au lit, 75 secondes toutes les 50 minutes, un poste de travail réglé.</p></section>
   <article class="card feature">
-    <div class="row-between"><div><p class="eyebrow">Chaque matin à 3h05 · 5 min</p><h2>Routine du matin</h2></div><div class="streak"><b class="num">${streak}</b><span>${plural(streak, 'jour')} de suite</span></div></div>
-    <ol class="ex-list">${ROUTINE.map((r, i) => `<li>${figHTML(r.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(r.t)}</span><span class="muted small">${esc(r.dose)} · ${esc(r.target)}</span>${demoBtnHTML(r.fig)}</div><span class="num ex-li-n">${i + 1}</span></li>`).join('')}</ol>
-    <button class="btn primary block" data-action="routine-start">${h.posture ? 'Refaire la routine' : 'Commencer la routine'}</button>
+    <div class="row-between"><div><p class="eyebrow">Au lit · 5 min · au réveil ou au coucher</p><h2>Routine au lit : cou avancé</h2></div><div class="streak"><b class="num">${streak}</b><span>${plural(streak, 'jour')} de suite</span></div></div>
+    <p class="small muted">Sur le dos sans oreiller (ou avec un oreiller plat), puis à plat ventre et sur le côté. Une serviette ou un pagne roulé suffit. Elle ramène la tête au-dessus des épaules : muscles profonds du cou, haut du dos, poitrine ouverte.</p>
+    <ol class="ex-list">${LIT.map((r, i) => `<li>${figHTML(r.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(r.t)}</span><span class="muted small">${esc(r.dose)} · ${esc(r.target)}</span>${demoBtnHTML(r.mv || r.fig)}</div><span class="num ex-li-n">${i + 1}</span></li>`).join('')}</ol>
+    <button class="btn primary block" data-action="lit-start">${h.posture ? 'Refaire la routine au lit' : 'Commencer la routine au lit'}</button>
     ${h.posture ? '<p class="small ok-txt">Faite aujourd\'hui.</p>' : ''}
+  </article>
+  <article class="card">
+    <div><p class="eyebrow">Variante debout · 5 min</p><h2>Routine debout (mur et porte)</h2></div>
+    <ol class="ex-list">${ROUTINE.map((r, i) => `<li>${figHTML(r.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(r.t)}</span><span class="muted small">${esc(r.dose)} · ${esc(r.target)}</span>${demoBtnHTML(r.fig)}</div><span class="num ex-li-n">${i + 1}</span></li>`).join('')}</ol>
+    <button class="btn block" data-action="routine-start">Faire la routine debout</button>
   </article>
   <article class="card" id="study">${studyHTML()}</article>
   <article class="card"><div><p class="eyebrow">À régler une fois</p><h2>Poste de travail</h2></div>
@@ -1706,7 +1823,7 @@ function viewSuivi() {
 function progGuide() {
   const P = progInfo(); const cw = P.before ? 0 : P.cw;
   const row = (lo, hi, a, b, c, d) => `<tr class="${cw >= lo && cw <= hi ? 'cur' : ''}"><td class="num">${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
-  return `<p><b>3 séances de 50 min par semaine, en alternant A et B, plus 5 min de posture chaque matin.</b> L'appli calcule les séries de la semaine pour toi.</p>
+  return `${runProg() ? `<p><b>Nouveau programme à partir du ${esc(fmtDate(parseKey(runStartKey())))} : une course à la Corniche chaque ${esc(JOURS[runDay()])} et la routine au lit chaque jour.</b> La musculation ci-dessous n'est plus au programme : tu peux la refaire quand tu veux, onglet Bouger.</p>` : ''}<p><b>3 séances de 50 min par semaine, en alternant A et B, plus 5 min de posture chaque matin.</b> L'appli calcule les séries de la semaine pour toi.</p>
   <div class="tbl-wrap"><table><thead><tr><th>Semaines</th><th>Phase</th><th>Séries</th><th>Effort</th></tr></thead><tbody>
   ${row(1, 2, '1-2', 'Fondations', '2', 'RR 3')}${row(3, 4, '3-4', 'Fondations', '3', 'RR 3')}${row(5, 7, '5-7', 'Construction', '3, et 4 pour hip thrust et split squat', 'RR 2')}${row(8, 8, '8', 'Décharge', 'Moitié', 'RR 4')}${row(9, 12, '9-12', 'Intensification', '3, et 4 pour les 4 exercices de jambes', 'RR 1-2')}
   </tbody></table></div>
@@ -1791,7 +1908,7 @@ function baseGuide() {
   <ul class="plain"><li>Posture : moins de tensions en 3 à 4 semaines, changement visible sur photo en 8 à 12 semaines.</li><li>Tenir debout : nette amélioration en 4 à 6 semaines.</li><li>Fessiers : premiers changements visibles en 8 à 12 semaines. Des ventres musculaires longs sont plutôt un atout.</li><li>Poitrine : le programme muscle les pectoraux, sous la poitrine. Il raffermit le haut du buste mais ne change pas le volume des seins.</li><li>Os : la masse osseuse maximale se construit jusqu'à 25-30 ans. Sauts et renforcement maintenant protègent pour la vieillesse.</li></ul>`;
 }
 function remindersGuide() {
-  return `<p><b>5 rappels sont programmés dans le calendrier de ton téléphone</b>, sous le nom « Aplomb ». Change une heure ou supprime un rappel directement dans ton calendrier.</p>
+  return `<p><b>5 rappels sont programmés dans le calendrier de ton téléphone</b>, sous le nom « Aplomb ». Change une heure ou supprime un rappel directement dans ton calendrier.</p>${runProg() ? '<p class="small"><b>Nouveau programme :</b> dans ton calendrier, supprime le rappel « Séance de musculation » (lundi, mercredi, vendredi) et ajoute « Course à la Corniche » le mercredi à 17h15.</p>' : ''}
   <ul class="rem">${REMINDERS.map(([t, a, b]) => `<li><span class="num">${esc(t)}</span><span><b>${esc(a)}</b><small>${esc(b)}</small></span></li>`).join('')}</ul>
   <p class="small muted">Les micro-pauses sonnent dans l'appli : onglet Posture, mode étude, appli ouverte.</p>`;
 }
@@ -1804,7 +1921,7 @@ function viewGuide() {
 /* ---------- Rendu principal ---------- */
 function render() {
   const P = progInfo();
-  $('#topMeta').textContent = P.before ? `Départ le ${fmtShort(parseKey(S.settings.startDate))}` : `${P.cycle > 1 ? 'Cycle ' + P.cycle + ' · ' : ''}Semaine ${P.cw} · ${P.phase.name}`;
+  $('#topMeta').textContent = runMode() ? `Course · étape ${runLvl() + 1} sur ${RUN.length}` : P.before ? `Départ le ${fmtShort(parseKey(S.settings.startDate))}` : `${P.cycle > 1 ? 'Cycle ' + P.cycle + ' · ' : ''}Semaine ${P.cw} · ${P.phase.name}`;
   const v = $('#view');
   v.innerHTML = UI.tab === 'posture' ? viewPosture() : UI.tab === 'seances' ? viewSeances() : UI.tab === 'suivi' ? viewSuivi() : UI.tab === 'guide' ? viewGuide() : viewToday();
   document.body.classList.toggle('home', !['posture', 'seances', 'suivi', 'guide'].includes(UI.tab));
@@ -2063,8 +2180,8 @@ function ovSummary() {
 /* ---------- Routine et micro-pauses guidées ---------- */
 const RING_C = 2 * Math.PI * 54;
 function gpStart(kind, cid) {
-  const list = kind === 'routine' ? ROUTINE : kind === 'cardio' ? CARDIO[cid].steps : MICRO;
-  GP = { kind, cid, list, i: 0, j: 0, paused: false, remaining: 0, done: false, started: Date.now(), segEnd: Date.now() + list[0].segs[0].s * 1000 };
+  const list = kind === 'routine' ? ROUTINE : kind === 'lit' ? LIT : kind === 'run' ? runSteps(runLvl()) : kind === 'cardio' ? CARDIO[cid].steps : MICRO;
+  GP = { kind, cid, list, lvl: runLvl(), i: 0, j: 0, paused: false, remaining: 0, done: false, started: Date.now(), segEnd: Date.now() + list[0].segs[0].s * 1000 };
   UI.overlay = 'guided'; audio(); renderOverlay(); say(`${list[0].t}. ${list[0].segs[0].l}.`);
 }
 function gpAdvance() {
@@ -2078,7 +2195,8 @@ function gpAdvance() {
 function gpFinish() {
   GP.done = true; chime('end');
   const k = keyOf();
-  if (GP.kind === 'routine') setHab(k, { posture: true });
+  if (GP.kind === 'routine' || GP.kind === 'lit') setHab(k, { posture: true });
+  else if (GP.kind === 'run') { GP.mins = Math.max(1, Math.round((Date.now() - GP.started) / 60000)); setHab(k, { cardio: (getHab(k).cardio || 0) + GP.mins, run: GP.lvl + 1 }); }
   else if (GP.kind === 'cardio') { GP.mins = Math.max(1, Math.min(CARDIO[GP.cid].mins, Math.round((Date.now() - GP.started) / 60000))); setHab(k, { cardio: (getHab(k).cardio || 0) + GP.mins }); }
   else setHab(k, { pauses: (getHab(k).pauses || 0) + 1 });
   say('Bravo, c\'est terminé.');
@@ -2086,12 +2204,12 @@ function gpFinish() {
 }
 function ovGuided() {
   const G = GP; if (!G) return '';
-  const label = G.kind === 'routine' ? 'Routine du matin' : G.kind === 'cardio' ? CARDIO[G.cid].name : 'Micro-pause';
+  const label = G.kind === 'routine' ? 'Routine debout' : G.kind === 'lit' ? 'Routine au lit' : G.kind === 'run' ? 'Course à la Corniche' : G.kind === 'cardio' ? CARDIO[G.cid].name : 'Micro-pause';
   if (G.done) {
     const resume = G.kind === 'pause' && S.study && S.study.fired ? `<button class="btn plumb block" data-action="study-start">Reprendre ${S.study.mins} min d'étude</button>` : '';
-    const sub = G.kind === 'cardio' ? `+${G.mins || 0} min de cardio · ${cardioWeek()} min sur 150 cette semaine.` : G.kind === 'routine' ? `Routine : ${postureStreak()} ${plural(postureStreak(), 'jour')} de suite.` : `${getHab(keyOf()).pauses || 0} micro-pause(s) sur 4 aujourd'hui.`;
+    const sub = G.kind === 'run' ? `Étape ${G.lvl + 1} sur ${RUN.length} · ${G.mins || 0} min.` : G.kind === 'cardio' ? `+${G.mins || 0} min de cardio · ${cardioWeek()} min sur 150 cette semaine.` : (G.kind === 'routine' || G.kind === 'lit') ? `Routine : ${postureStreak()} ${plural(postureStreak(), 'jour')} de suite.` : `${getHab(keyOf()).pauses || 0} micro-pause(s) sur 4 aujourd'hui.`;
     return `<header class="ov-head"><div class="wrap"><div class="ov-row"><div class="ov-title"><p class="eyebrow">${label}</p><h2>Terminé</h2></div><button class="icon-btn" data-action="gp-close" aria-label="Fermer">${ICON.x}</button></div></div></header>
-    <div class="ov-body"><div class="wrap stack"><section class="card feature center"><h1 class="h1">${G.kind === 'routine' ? 'Routine faite' : G.kind === 'cardio' ? 'Cardio fait' : 'Micro-pause faite'}</h1><p class="muted">${sub}</p></section>${resume}</div></div>
+    <div class="ov-body"><div class="wrap stack"><section class="card feature center"><h1 class="h1">${G.kind === 'routine' || G.kind === 'lit' ? 'Routine faite' : G.kind === 'run' ? 'Course faite' : G.kind === 'cardio' ? 'Cardio fait' : 'Micro-pause faite'}</h1><p class="muted">${sub}</p></section>${G.kind === 'run' ? runFeelHTML(G) : ''}${resume}</div></div>
     <footer class="ov-foot"><div class="wrap"><button class="btn primary block" data-action="gp-close">Fermer</button></div></footer>`;
   }
   const st = G.list[G.i]; const sg = st.segs[G.j];
@@ -2117,7 +2235,10 @@ function ovSettings() {
       <label class="field"><span>Début du programme (un lundi de préférence)</span><input type="date" id="set-start" data-change="set-start" value="${esc(st.startDate)}"></label>
       <label class="field"><span>Poids en kg</span><input id="set-weight" inputmode="decimal" autocomplete="off" data-change="set-weight" value="${esc(fmtN(st.weightKg))}"><small>Sert au calcul des protéines et des calories.</small></label>
       <div class="field"><span>Matériel</span><div class="chips">${EQUIP.map(([k, l]) => `<button class="chip" data-action="set-equip" data-k="${k}" aria-pressed="${st.equipment === k}">${esc(l)}</button>`).join('')}</div></div>
-      <div class="field"><span>Jours de séance</span><div class="chips">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button class="chip" data-action="set-day" data-d="${d}" aria-pressed="${st.days.includes(d)}">${esc(cap(JOURS_C[d]))}</button>`).join('')}</div><small>3 jours non consécutifs donnent le meilleur résultat. Les rappels du calendrier ne changent pas tout seuls : modifie-les dans ton calendrier.</small></div>
+      <div class="field"><span>Programme</span><div class="chips"><button class="chip" data-action="set-prog" data-k="course" aria-pressed="${runProg()}">Course 1 fois par semaine</button><button class="chip" data-action="set-prog" data-k="muscu" aria-pressed="${!runProg()}">Musculation 3 fois par semaine</button></div><small>Course à la Corniche à partir du ${esc(fmtDate(parseKey(runStartKey())))}, posture chaque jour.</small></div>
+      ${runProg() ? `<div class="field"><span>Jour de course</span><div class="chips">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button class="chip" data-action="set-runday" data-d="${d}" aria-pressed="${runDay() === d}">${esc(cap(JOURS_C[d]))}</button>`).join('')}</div></div>
+      <div class="field"><span>Course : étape ${runLvl() + 1} sur ${RUN.length}</span><small>${esc(runDesc(runLvl()))}</small><div class="btn-row"><button class="btn sm" data-action="run-lvl" data-d="-1" ${runLvl() ? '' : 'disabled'}>Étape précédente</button><button class="btn sm" data-action="run-lvl" data-d="1" ${runLvl() < RUN.length - 1 ? '' : 'disabled'}>Étape suivante</button></div></div>` : ''}
+      <div class="field"><span>Jours de musculation</span><div class="chips">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button class="chip" data-action="set-day" data-d="${d}" aria-pressed="${st.days.includes(d)}">${esc(cap(JOURS_C[d]))}</button>`).join('')}</div><small>3 jours non consécutifs donnent le meilleur résultat. Les rappels du calendrier ne changent pas tout seuls : modifie-les dans ton calendrier.</small></div>
     </section>
     <section class="card">
       <button class="switch-row" data-action="set-busy" aria-pressed="${!!st.busy}"><span><b>Semaine chargée</b><small>Séances express de 25 min, 2 séries par exercice</small></span><span class="switch"></span></button>
@@ -2131,7 +2252,7 @@ function ovSettings() {
       <div class="btn-row"><button class="btn sm" data-action="data-export">Exporter mes données</button><button class="btn sm" data-action="data-import">Importer un fichier</button></div>
       <input type="file" id="importFile" accept="application/json,.json,text/plain" data-change="data-import" hidden></section>
     <section class="card"><h3>Rappels du calendrier</h3>${remindersGuide()}</section>
-    <p class="small muted" style="text-align:center">Aplomb · version ${APLOMB_VER} (vidéos de la séance F)</p>
+    <p class="small muted" style="text-align:center">Aplomb · version ${APLOMB_VER} (course à la Corniche, routine au lit)</p>
   </div></div>`;
 }
 
@@ -2163,7 +2284,9 @@ const DEMO = { sauts: 'c2LBofIzUqs', hipthrust: '9Wma4mC8wpw', splitsquat: 'k4VW
   /* échauffement */
   'w:cercles': 'goaXpTMg3QI', 'w:catcow': 'eatqmfLWvuE', 'w:book': 'rDviWORCWEw', 'w:pont': '9Wma4mC8wpw', 'w:squat': 'hNOGNlTKIYg', 'w:glisses': 'ti_FUZZz_7k',
   /* séance F */
-  sumo: 'HahGczZ4un4', curtsy: 'RjeUXMZg5Po', hydrant: 'osIjsoneQGA', clam: '2mMuZk69yCo', pontmarche: '8-invS7-Ugo', adducteurs: 'ha1V5hEhB_E', dips: 'FJPiRKf7-xA', deadbug: 'zJMNbNYYrsY', perinee: 'pvOrsk72rIQ', elevlat: 'zsFbSKCK4Hw' };
+  sumo: 'HahGczZ4un4', curtsy: 'RjeUXMZg5Po', hydrant: 'osIjsoneQGA', clam: '2mMuZk69yCo', pontmarche: '8-invS7-Ugo', adducteurs: 'ha1V5hEhB_E', dips: 'FJPiRKf7-xA', deadbug: 'zJMNbNYYrsY', perinee: 'pvOrsk72rIQ', elevlat: 'zsFbSKCK4Hw',
+  /* routine au lit (cou avancé) et course */
+  l_menton: 'jgz-32qjpOg', l_tete: 'XllKsm6iaF4', l_ouvert: '_KZXvQsxb_Q', l_w: 'tl9GV1DjwYs', 'c:course': 'Wj7U2A5FS1Y' };
 /* versions avec haltères ou élastique : même mouvement que l'exercice de base, on reprend sa vidéo */
 const DEMO_SAME = { hipthrust_h: 'hipthrust', hipthrust_b: 'hipthrust', splitsquat_h: 'splitsquat', splitsquat_b: 'splitsquat', mollets_t_h: 'mollets_t', frogpump_h: 'frogpump', rdl_h: 'rdl', rdl_b: 'rdl', fente_h: 'fente', fente_b: 'fente', rotext_h: 'rotext', mollets_f_h: 'mollets_f', sumo_h: 'sumo', sumo_b: 'sumo', curtsy_h: 'curtsy', hydrant_b: 'hydrant', clam_b: 'clam', elevlat_h: 'elevlat', elevlat_b: 'elevlat' };
 const demoMine = () => (S.settings.demo && typeof S.settings.demo === 'object') ? S.settings.demo : {};
@@ -2172,7 +2295,7 @@ const demoId = (id) => demoMine()[id] || DEMO[id] || (demoVia(id) ? demoMine()[d
 const ytId = (txt) => { const m = String(txt || '').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/) || String(txt || '').trim().match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : ''; };
 const demoCM = (id) => (/^c:/.test(id) && CM[id.slice(2)]) || null;
 const demoWarm = (id) => { const i = WARM_VID.indexOf(id); return i >= 0 ? WARMUP[i][0] : ''; };
-const demoName = (id) => (EX[id] && EX[id].name) || (demoCM(id) || {}).t || demoWarm(id) || (ROUTINE.concat(MICRO).find((r) => r.fig === id) || {}).t || id;
+const demoName = (id) => (EX[id] && EX[id].name) || (demoCM(id) || {}).t || demoWarm(id) || (ROUTINE.concat(MICRO, LIT).find((r) => r.fig === id) || {}).t || id;
 const ytSearch = (id) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(demoName(id) + (demoCM(id) ? ' cardio tuto' : demoWarm(id) ? ' échauffement' : ' exercice tuto'));
 function demoHTML(id, compact, fig) {
   fig = fig || id;
@@ -2229,6 +2352,12 @@ const A = {
   'tempo-stop'() { tempoStop(); renderOverlay({ keep: true }); },
   'rv-show'() { if (RV.shown) { RV.card = pickCard(); RV.shown = false; } else RV.shown = true; renderOverlay({ keep: true }); },
   'cardio-start'(b) { gpStart('cardio', b.dataset.id); },
+  'run-start'() { gpStart('run'); },
+  'lit-start'() { gpStart('lit'); },
+  'run-feel'(b) { if (!GP || GP.kind !== 'run') return; const v = b.dataset.v; GP.feel = v; S.settings.runLvl = v === 'hard' ? GP.lvl : Math.min(RUN.length - 1, GP.lvl + 1); touch('settings'); setHab(keyOf(), { runFeel: v }); renderOverlay({ keep: true }); render(); },
+  'set-prog'(b) { S.settings.prog = b.dataset.k === 'muscu' ? 'muscu' : 'course'; touch('settings'); renderOverlay({ keep: true }); render(); },
+  'set-runday'(b) { S.settings.runDay = +b.dataset.d; touch('settings'); renderOverlay({ keep: true }); render(); },
+  'run-lvl'(b) { S.settings.runLvl = Math.max(0, Math.min(RUN.length - 1, runLvl() + (+b.dataset.d))); touch('settings'); renderOverlay({ keep: true }); render(); },
   'cam-photo'() { camOpen('photo'); },
   'cam-mirror'(b) { camOpen('mirror', b.dataset.ex); },
   'demo-play'(b) { if (navigator.onLine === false) { toast('Pas de connexion : la vidéo de démonstration a besoin d\'Internet.'); return; } const id = b.dataset.ex; if (!demoId(id)) return; demoHold(); demoOpen(id); },
@@ -2617,8 +2746,9 @@ function viewSeances() {
       <p class="meta-line"><span>${ICON.timer}${sessMins(t)} min</span><span>${n} exercices</span></p>
       <div class="btn-row"><button class="btn" data-action="preview" data-type="${t}">Aperçu</button><button class="btn primary" data-action="start-session" data-type="${t}">${S.draft && S.draft.type === t ? 'Reprendre' : 'Lancer'}</button></div></article>`; };
   const uniq = (steps) => steps.filter((s) => !s.segs.every((g) => g.rest)).filter((s, i, a) => a.findIndex((x) => (x.mv || x.t) === (s.mv || s.t)) === i);
+  const RC = runProg();
   return `<div class="stack">
-  <section class="sec-head"><p class="eyebrow">Séances</p><h1 class="h1">Bouger</h1><p class="lead">Musculation pensée pour les femmes et cardio. Regarde les exercices avant de te lancer, rien ne démarre tant que tu n'as pas touché « Lancer ».</p></section>
+  ${RC ? runSecHTML() : `<section class="sec-head"><p class="eyebrow">Séances</p><h1 class="h1">Bouger</h1><p class="lead">Musculation pensée pour les femmes et cardio. Regarde les exercices avant de te lancer, rien ne démarre tant que tu n'as pas touché « Lancer ».</p></section>`}
   <section class="card">${eqChips()}${moodHTML()}</section>
   <h2 class="list-h">Musculation</h2>
   ${card('F', 'Nouveau · pensée pour les femmes')}${card('A', 'Ton programme · séance A')}${card('B', 'Ton programme · séance B')}${card('C', 'Posture · 25 min')}
@@ -2628,7 +2758,7 @@ function viewSeances() {
   ${Object.entries(CARDIO).map(([id, c]) => `<article class="card"><div><p class="eyebrow">${esc(c.tag)} · ${c.mins} min</p><h2>${esc(c.name)}</h2><p class="small">${esc(c.desc)}</p></div>
     <details class="p-how"><summary>Voir les mouvements</summary><ol class="ex-list">${uniq(c.steps).map((s) => `<li>${figHTML(s.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(s.t)}</span><span class="muted small">${esc(s.how)}</span>${demoBtnHTML(s.mv || s.fig)}</div><span></span></li>`).join('')}</ol></details>
     <button class="btn primary block" data-action="cardio-start" data-id="${id}">Lancer · ${c.mins} min</button></article>`).join('')}
-  </div>`;
+  ${RC ? '</div></details>' : ''}</div>`;
 }
 
 function applyTheme() { const th = S.settings.theme || 'auto'; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th); }
@@ -2660,7 +2790,7 @@ function trophies() {
 function weekCard() {
   const w = weekSummary(); const tr = trophies(); const got = tr.filter((x) => x[2]).length;
   return `<section class="card"><div><p class="eyebrow">Cette semaine</p><h2>Ton bilan</h2></div>
-    <div class="wk-sum"><div><b>${w.sess}</b><span>séance${w.sess > 1 ? 's' : ''} de musculation</span></div><div><b>${w.cardio} min</b><span>de cardio sur 150</span></div><div><b>${w.post}/7</b><span>routines posture</span></div><div><b>${w.eau}/7</b><span>jours à 2 L d'eau</span></div></div></section>
+    <div class="wk-sum">${runMode() ? `<div><b>${weekRun() ? 1 : 0}/1</b><span>course de la semaine</span></div><div><b>${w.cardio} min</b><span>de course et cardio</span></div>` : `<div><b>${w.sess}</b><span>séance${w.sess > 1 ? 's' : ''} de musculation</span></div><div><b>${w.cardio} min</b><span>de cardio sur 150</span></div>`}<div><b>${w.post}/7</b><span>routines posture</span></div><div><b>${w.eau}/7</b><span>jours à 2 L d'eau</span></div></div></section>
   <section class="card"><div class="row-between"><div><p class="eyebrow">Trophées</p><h2>${got} sur ${tr.length}</h2></div></div>
     <div class="troph">${tr.map(([ic, n, on, p]) => `<div class="${on ? 'on' : ''}"><i aria-hidden="true">${ic}</i><b>${esc(n)}</b><small>${on ? 'Obtenu' : esc(p)}</small></div>`).join('')}</div></section>`;
 }
@@ -2675,7 +2805,7 @@ cloudInit();
 })();
 </script>
 <script>
-const APLOMB_VER = 12;
+const APLOMB_VER = 13;
 if ('serviceWorker' in navigator) {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloading = false;
   window.addEventListener('load', () => {
