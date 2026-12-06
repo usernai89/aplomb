@@ -398,6 +398,8 @@ td.num{font-size:16px;white-space:nowrap}
 .p-next-n{font-weight:700;font-size:17px;line-height:1.25}
 details.p-how{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 14px 12px}
 details.p-how summary{cursor:pointer;font-weight:600;color:var(--plumb);padding:8px 0 4px}
+.upd-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);color:var(--ink);border:2px solid var(--plumb);box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700;font-size:.9375rem}
+@media (min-width:900px){.upd-bar{left:auto;right:24px;bottom:24px;max-width:420px}}
 .more-block{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px}
 .more-block>summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}
 .more-block>summary::-webkit-details-marker{display:none}
@@ -2276,7 +2278,8 @@ function ovSettings() {
       <div class="btn-row"><button class="btn sm" data-action="data-export">Exporter mes données</button><button class="btn sm" data-action="data-import">Importer un fichier</button></div>
       <input type="file" id="importFile" accept="application/json,.json,text/plain" data-change="data-import" hidden></section>
     <section class="card"><h3>Rappels du calendrier</h3>${remindersGuide()}</section>
-    <p class="small muted" style="text-align:center">Aplomb · version ${APLOMB_VER} (appli allégée : course et posture)</p>
+    <p class="small muted" style="text-align:center">Aplomb · version ${APLOMB_VER} (appli allégée : course et posture). Elle se met à jour toute seule dès que tu l'ouvres avec internet.</p>
+    <button class="btn block" data-action="upd-check">Rechercher une mise à jour</button>
   </div></div>`;
 }
 
@@ -2377,6 +2380,7 @@ const A = {
   'rv-show'() { if (RV.shown) { RV.card = pickCard(); RV.shown = false; } else RV.shown = true; renderOverlay({ keep: true }); },
   'cardio-start'(b) { gpStart('cardio', b.dataset.id); },
   'run-start'() { gpStart('run'); },
+  'upd-check'() { if (window.aplVerCheck) window.aplVerCheck(false); },
   'lit-start'() { gpStart('lit'); },
   'run-feel'(b) { if (!GP || GP.kind !== 'run') return; const v = b.dataset.v; GP.feel = v; S.settings.runLvl = v === 'hard' ? GP.lvl : Math.min(RUN.length - 1, GP.lvl + 1); touch('settings'); setHab(keyOf(), { runFeel: v }); renderOverlay({ keep: true }); render(); },
   'set-prog'(b) { S.settings.prog = b.dataset.k === 'muscu' ? 'muscu' : 'course'; touch('settings'); renderOverlay({ keep: true }); render(); },
@@ -2831,7 +2835,7 @@ cloudInit();
 })();
 </script>
 <script>
-const APLOMB_VER = 15;
+const APLOMB_VER = 16;
 if ('serviceWorker' in navigator) {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloading = false;
   window.addEventListener('load', () => {
@@ -2848,6 +2852,39 @@ if ('serviceWorker' in navigator) {
     if (!document.querySelector('.ov-head')) go();
     else { try { toast('Nouvelle version d\'Aplomb : elle s\'installe dès que tu fermes cet écran.'); } catch (e) { /* rien */ } const iv = setInterval(() => { if (!document.querySelector('.ov-head')) { clearInterval(iv); go(); } }, 3000); }
   });
+}
+// Mise à jour : comparer avec la version en ligne et la prendre tout de suite (même si l'appareil est resté en arrière)
+const APL_UPD = { busy: false, last: 0, latest: 0 };
+function aplNote(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+async function aplHard() {
+  aplNote('Mise à jour d\'Aplomb vers la version ' + APL_UPD.latest + '…');
+  try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) { /* hors ligne */ }
+  try { for (const k of await caches.keys()) if (/^aplomb-v\d+$/.test(k)) await caches.delete(k); } catch (e) { /* rien */ }
+  setTimeout(() => location.reload(), 400);
+}
+function aplBar() {
+  if (!APL_UPD.latest || document.getElementById('updBar')) return;
+  const d = document.createElement('div'); d.id = 'updBar'; d.className = 'upd-bar'; d.setAttribute('role', 'status');
+  d.innerHTML = '<span>Nouvelle version d\'Aplomb : ' + APL_UPD.latest + '</span><button type="button" class="btn sm primary">Mettre à jour</button>';
+  d.querySelector('button').addEventListener('click', () => { d.remove(); aplHard(); }); document.body.appendChild(d);
+}
+async function aplVerCheck(auto) {
+  if (APL_UPD.busy || navigator.onLine === false || (auto && Date.now() - APL_UPD.last < 2 * 60000)) return;
+  APL_UPD.busy = true; APL_UPD.last = Date.now();
+  try { const r = await fetch('sw.js?nc=' + Date.now(), { cache: 'no-store' }); const m = (await r.text()).match(/aplomb-v(\d+)/); APL_UPD.latest = m ? +m[1] : 0; }
+  catch (e) { APL_UPD.busy = false; if (!auto) aplNote('Pas de connexion : la mise à jour se fera dès que tu seras en ligne.'); return; }
+  APL_UPD.busy = false;
+  if (APL_UPD.latest <= APLOMB_VER) { if (!auto) aplNote('Aplomb est à jour : version ' + APLOMB_VER + '.'); return; }
+  let k = ''; try { k = localStorage.getItem('aplomb.upd') || ''; } catch (e) { /* rien */ }
+  const [lv, lt] = k.split(':');
+  if (auto && ((+lv === APL_UPD.latest && Date.now() - (+lt || 0) < 10 * 60000) || document.querySelector('.ov-head'))) { aplBar(); return; }
+  try { localStorage.setItem('aplomb.upd', APL_UPD.latest + ':' + Date.now()); } catch (e) { /* rien */ }
+  aplHard();
+}
+window.aplVerCheck = aplVerCheck;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { setTimeout(() => aplVerCheck(true), 4000); setInterval(() => aplVerCheck(true), 30 * 60000); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aplVerCheck(true); });
 }
 </script>
 </body>
