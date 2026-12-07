@@ -896,14 +896,12 @@ const MICRO = [
   { fig: 'mollets_t', t: 'Pointes de pieds', target: 'Mollets', dose: '10 fois', how: 'Monte sur la pointe des pieds, redescends lentement.', segs: [{ l: '10 montées', s: 15 }] },
   { fig: 'p_hipstand', t: 'Fléchisseurs de hanche', target: 'Psoas, droit fémoral', dose: '15 s par côté', how: "Debout, une jambe derrière, fesse serrée, bassin basculé vers l'arrière.", segs: [{ l: 'Jambe gauche derrière', s: 15 }, { l: 'Jambe droite derrière', s: 15 }] },
 ];
-/* Routine au lit : cou avancé (tête en avant), 5 min, au réveil ou au coucher */
+/* Routine au lit : syndrome croisé du haut (tête en avant, épaules enroulées), 3 exercices, 6 min, au réveil ou au coucher.
+   On étire ce qui tire vers l'avant (pectoraux), puis on renforce ce qui tient en arrière (muscles profonds du cou, bas des trapèzes). */
 const LIT = [
-  { fig: 'l_menton', t: 'Menton rentré, sur le dos', target: 'Muscles profonds du cou', dose: '8 × 5 s', how: "Sur le dos, sans oreiller ou avec un oreiller plat, genoux pliés. Rentre le menton comme pour faire un double menton : l'arrière de la tête glisse sur le lit sans se soulever. Tiens 5 s, relâche.", segs: holdRest(8, 5, 3) },
-  { fig: 'l_tete', t: 'Tête décollée, menton rentré', target: 'Muscles profonds du cou (endurance)', dose: '4 × 10 s', how: "Garde le menton rentré, puis décolle la tête du lit de 2 cm seulement, comme si tu tenais un œuf entre le menton et le cou. Tiens 10 s en respirant. Si le cou tremble ou si le menton avance, repose la tête.", segs: holdRest(4, 10, 6) },
-  { fig: 'l_ouvert', t: 'Poitrine ouverte sur une serviette roulée', target: 'Pectoraux, haut du dos', dose: '1 min', how: "Roule une serviette ou un pagne en boudin et place-le sous ta colonne, dans la longueur, de la tête au milieu du dos. Bras ouverts en « W », paumes vers le haut, menton un peu rentré. Laisse les épaules descendre vers le lit et respire.", segs: [{ l: 'Bras en W, respire', s: 60 }] },
-  { fig: 'l_w', t: '« W » à plat ventre, menton rentré', target: 'Trapèzes moyen et inférieur', dose: '10 fois', how: "À plat ventre, front posé sur une petite serviette, menton rentré, regard vers le lit. Bras en « W » le long du corps : décolle coudes et mains du lit en serrant les omoplates vers le bas, tiens 2 s, repose.", segs: [{ l: '10 « W », 2 s en haut', s: 45 }] },
-  { fig: 'w_book', mv: 'w:book', t: 'Livre ouvert, sur le côté', target: 'Haut du dos, poitrine', dose: '30 s par côté', how: "Sur le côté, genoux pliés l'un sur l'autre, bras tendus devant toi. Ouvre le bras du dessus vers l'arrière en le suivant des yeux, puis reviens, doucement.", segs: sides(30) },
-  { fig: 'p_trap', mv: 'p_trap', t: 'Étirement du cou, sur le dos', target: 'Trapèze supérieur, côté du cou', dose: '20 s par côté', how: "Sur le dos, menton rentré. Incline doucement l'oreille vers l'épaule, une main posée sur la tête sans tirer, l'autre main glissée sous la fesse pour garder l'épaule basse.", segs: sides(20) },
+  { fig: 'l_ouvert', t: 'Poitrine ouverte sur une serviette roulée', target: 'Étire les pectoraux, ouvre le haut du dos', dose: '1\u00a0min\u00a030', how: "Roule une serviette ou un pagne en boudin et allonge-toi dessus, dans la longueur de la colonne, de la tête au milieu du dos. Genoux pliés, menton un peu rentré. Bras ouverts en «\u00a0W\u00a0», paumes vers le haut : laisse les épaules descendre vers le lit et respire lentement. Puis monte les bras en «\u00a0Y\u00a0», sans cambrer.", segs: [{ l: 'Bras en W, respire lentement', s: 60 }, { l: 'Bras en Y, au-dessus de la tête', s: 30 }] },
+  { fig: 'l_menton', t: 'Double menton, sur le dos', target: 'Renforce les muscles profonds du cou', dose: '10\u00a0×\u00a010\u00a0s', how: "Retire la serviette. Sur le dos, sans oreiller, genoux pliés. Rentre le menton comme pour faire un double menton : l'arrière de la tête glisse sur le lit sans se soulever, le devant du cou reste détendu. Tiens 10\u00a0s en respirant, relâche. Quand c'est facile, décolle en plus la tête de 2\u00a0cm en gardant le double menton.", segs: holdRest(10, 10, 4) },
+  { fig: 'l_y', t: '«\u00a0Y\u00a0» à plat ventre, menton rentré', target: 'Renforce le bas des trapèzes : épaules en arrière et en bas', dose: '2\u00a0×\u00a010', how: "À plat ventre, front posé sur une petite serviette, menton rentré. Bras tendus en «\u00a0Y\u00a0» au-dessus de la tête, pouces vers le plafond. Descends les omoplates vers les poches arrière, puis décolle les bras du lit de quelques centimètres. Tiens 2\u00a0s, repose. Le cou reste long, les épaules loin des oreilles.", segs: [{ l: 'Série 1 · 10 «\u00a0Y\u00a0», 2 s en haut', s: 45 }, { l: 'Relâche', s: 15, rest: true }, { l: 'Série 2 · 10 «\u00a0Y\u00a0», 2 s en haut', s: 45 }] },
 ];
 /* ---------- Cardio : séances guidées, avec ou sans sauts ---------- */
 const CM = {
@@ -977,11 +975,11 @@ function muscuPauseHTML() {
   return `<article class="card"><p class="eyebrow">${back ? "C'est août" : "En pause jusqu'en août"}</p><h2>Musculation</h2><p class="small muted">${back ? 'Tu peux reprendre ton programme de musculation : tes séances et tes progrès sont gardés.' : "Rangée pour l'instant, avec tes séances et tes progrès gardés. Elle revient en août."}</p>${back ? '<button class="btn primary block" data-action="set-prog" data-k="muscu">Reprendre la musculation</button>' : ''}</article>`;
 }
 function courseGuide() {
-  return `<p><b>Jusqu'en août : une course par semaine à la Corniche, et 5 minutes de posture au lit chaque jour.</b> La musculation est en pause, tes séances et tes progrès sont gardés.</p>
+  return `<p><b>Jusqu'en août : une course par semaine à la Corniche, et 3 exercices de posture au lit chaque jour.</b> La musculation est en pause, tes séances et tes progrès sont gardés.</p>
   <h3>La course</h3>
   <ul class="plain"><li>13 étapes, de 8 fois 1 min de course à 30 min sans t'arrêter.</li><li>Après chaque course, l'appli te demande comment c'était : facile ou juste bien, étape suivante ; trop dur, même étape.</li><li>Allure : tu dois pouvoir dire une phrase courte.</li><li>Après 17 h, jamais aux heures chaudes, avec un verre d'eau avant de partir.</li></ul>
   <h3>La posture</h3>
-  <ul class="plain"><li>Routine au lit, au réveil : 6 exercices pour ramener la tête au-dessus des épaules.</li><li>Micro-pauses : 75 s toutes les 50 min d'étude (onglet Posture, mode étude).</li><li>Livre ou écran à hauteur des yeux, et pas d'étude couchée.</li></ul>`;
+  <ul class="plain"><li>Routine au lit, au réveil : 3 exercices contre le syndrome croisé (tête en avant, épaules enroulées). Poitrine ouverte sur une serviette, double menton, « Y » à plat ventre.</li><li>Micro-pauses : 75 s toutes les 50 min d'étude (onglet Posture, mode étude).</li><li>Livre ou écran à hauteur des yeux, et pas d'étude couchée.</li></ul>`;
 }
 function courseTrophies() {
   const vals = Object.values(S.habits.days); const runs = vals.filter((h) => h.run).length; const best = Math.max(0, ...vals.map((h) => h.run || 0));
@@ -1052,7 +1050,7 @@ const SETUP = [
 const PREP = [
   ['p-mesures', 'Mesures de départ', 'Onglet Suivi, 10 min, à jeun'],
   ['p-materiel', 'Espace prêt', '2 m² de sol, une serviette ou un pagne, un mur libre'],
-  ['p-routine', 'Routine posture testée', 'Onglet Posture, 9 min'],
+  ['p-routine', 'Routine posture testée', 'Onglet Posture, 6 min'],
   ['p-poste', 'Poste de travail réglé', 'Onglet Posture'],
 ];
 const MFIELDS = [
@@ -1081,7 +1079,7 @@ const FOODS = [
   ["Pâte d'arachide", '2 cuillères à soupe', '8 g'], ['Lait en poudre', '3 cuillères à soupe', '6 g'],
 ];
 const REMINDERS = [
-  ['3h05', 'Routine au lit (5 min)', 'Tous les jours, au réveil, pour le cou'],
+  ['3h05', 'Routine au lit (6 min)', 'Tous les jours, au réveil : cou et épaules'],
   ['13h30', 'Sieste de 20 à 30 min', 'Tous les jours, à partir du 19 novembre'],
   ['17h15', 'Course à la Corniche', 'Chaque mercredi, à partir du 9 décembre'],
   ['21h00', 'Écrans coupés, coucher à 22h', 'Tous les jours, à partir du 19 novembre'],
@@ -1468,7 +1466,8 @@ Object.assign(POSES, {
   l_ouvert: [mixP(BACK, { e: [27, 60], w: [22, 53] }), mixP(BACK, { e: [24, 70.5], w: [15, 71] })],
   l_w: [mixP(PRONE, { e: [53, 70], w: [61, 70.5] }), mixP(PRONE, { e: [53, 64], w: [61, 63] })],
 });
-Object.assign(FIG_MAT, { l_menton: 1, l_tete: 1, l_ouvert: 1, l_w: 1 });
+POSES.l_y = POSES.yausol; // « Y » à plat ventre : même mouvement que le Y au sol
+Object.assign(FIG_MAT, { l_menton: 1, l_tete: 1, l_ouvert: 1, l_w: 1, l_y: 1 });
 const V = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, k) => [a[0] * k, a[1] * k], len: (a) => Math.hypot(a[0], a[1]) || 1 };
 V.norm = (a) => V.mul(a, 1 / V.len(a));
 function figFill(o) {
@@ -1657,7 +1656,7 @@ function viewToday() {
   const ann = (RM && keyOf(now) >= MUSCU_BACK) ? `<article class="card note-card"><div><p class="eyebrow">C'est août</p><h3>On reprend la musculation ?</h3><p class="small muted">Tes séances et tes progrès sont gardés.</p></div><button class="btn" data-action="set-prog" data-k="muscu">Reprendre</button></article>` : '';
   const pauses = h.pauses || 0;
   const items = [
-    { time: 'Au lit', title: 'Routine au lit', sub: '5 min, cou', done: !!h.posture, act: `<button class="btn sm" data-action="lit-start">${h.posture ? 'Refaire' : 'Lancer'}</button>` },
+    { time: 'Au lit', title: 'Routine au lit', sub: '3 exercices, 6 min', done: !!h.posture, act: `<button class="btn sm" data-action="lit-start">${h.posture ? 'Refaire' : 'Lancer'}</button>` },
     { time: '3h-7h', title: 'Micro-pauses', sub: `${pauses} sur 4`, done: pauses >= 4, act: '<div class="mini-step"><button data-action="pauses" data-d="-1" aria-label="Retirer une micro-pause">−</button><button data-action="pauses" data-d="1" aria-label="Ajouter une micro-pause">+</button></div>' },
     { time: '13h30', title: 'Sieste', sub: '20 à 30 min', done: !!h.sieste, act: tickBtn('sieste', h.sieste, 'Sieste faite') },
     (!RM && (planned || doneToday.length || S.draft)) ? { time: '17h00', title: doneToday.length ? `Séance ${doneToday[doneToday.length - 1].type} faite` : `Séance ${S.draft ? S.draft.type : nt}`, sub: busy ? 'Express, 25 min' : '50 min', done: doneToday.length > 0, act: doneToday.length ? '' : `<button class="btn sm" data-action="${S.draft ? 'resume-session' : 'start-session'}" data-type="${nt}">${S.draft ? 'Reprendre' : 'Lancer'}</button>` } : null,
@@ -1704,19 +1703,14 @@ function studyHTML() {
 function viewPosture() {
   const h = getHab(keyOf()); const streak = postureStreak();
   return `<div class="stack">
-  <section class="sec-head"><p class="eyebrow">Posture</p><h1 class="h1">Tenir d'aplomb</h1><p class="lead">La posture se corrige surtout entre les séances : 5 minutes au lit, 75 secondes toutes les 50 minutes, un poste de travail réglé.</p></section>
+  <section class="sec-head"><p class="eyebrow">Posture</p><h1 class="h1">Tenir d'aplomb</h1><p class="lead">La posture se corrige surtout entre les séances : 3 exercices au lit chaque jour, 75 secondes toutes les 50 minutes, un poste de travail réglé.</p></section>
   <article class="card feature">
-    <div class="row-between"><div><p class="eyebrow">Au lit · 5 min · au réveil ou au coucher</p><h2>Routine au lit : cou avancé</h2></div><div class="streak"><b class="num">${streak}</b><span>${plural(streak, 'jour')} de suite</span></div></div>
-    <p class="small muted">Sans oreiller, avec une serviette roulée. 5 minutes.</p>
+    <div class="row-between"><div><p class="eyebrow">Au lit · 3 exercices · 6 min</p><h2>Syndrome croisé : tête et épaules</h2></div><div class="streak"><b class="num">${streak}</b><span>${plural(streak, 'jour')} de suite</span></div></div>
+    <p class="small muted">Tête en avant et épaules enroulées : on étire ce qui tire vers l'avant, on renforce ce qui tient en arrière. Chaque jour, au réveil ou au coucher, sans oreiller, avec une serviette roulée.</p>
     <ol class="ex-list">${LIT.map((r, i) => `<li>${figHTML(r.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(r.t)}</span><span class="muted small">${esc(r.dose)} · ${esc(r.target)}</span>${demoBtnHTML(r.mv || r.fig)}</div><span class="num ex-li-n">${i + 1}</span></li>`).join('')}</ol>
     <button class="btn primary block" data-action="lit-start">${h.posture ? 'Refaire la routine au lit' : 'Commencer la routine au lit'}</button>
     ${h.posture ? '<p class="small ok-txt">Faite aujourd\'hui.</p>' : ''}
   </article>
-  ${runProg() ? '' : `<article class="card">
-    <div><p class="eyebrow">Variante debout · 5 min</p><h2>Routine debout (mur et porte)</h2></div>
-    <ol class="ex-list">${ROUTINE.map((r, i) => `<li>${figHTML(r.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(r.t)}</span><span class="muted small">${esc(r.dose)} · ${esc(r.target)}</span>${demoBtnHTML(r.fig)}</div><span class="num ex-li-n">${i + 1}</span></li>`).join('')}</ol>
-    <button class="btn block" data-action="routine-start">Faire la routine debout</button>
-  </article>`}
   <article class="card" id="study">${studyHTML()}</article>
   <details class="acc" id="g-poste"><summary>Poste de travail · ${SETUP.filter(([k]) => S.settings.setup[k]).length} sur ${SETUP.length} réglés</summary><div class="acc-body"><ul class="checklist">${SETUP.map(([k, t, s]) => `<li><button class="check-row" data-action="setup" data-k="${k}" aria-pressed="${!!S.settings.setup[k]}"><span class="box">${ICON.check}</span><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button></li>`).join('')}</ul></div></details>
   ${runProg() ? '' : `<article class="card"><h2>Debout longtemps</h2>
@@ -2312,10 +2306,10 @@ const DEMO = { sauts: 'c2LBofIzUqs', hipthrust: '9Wma4mC8wpw', splitsquat: 'k4VW
   'w:cercles': 'goaXpTMg3QI', 'w:catcow': 'eatqmfLWvuE', 'w:book': 'rDviWORCWEw', 'w:pont': '9Wma4mC8wpw', 'w:squat': 'hNOGNlTKIYg', 'w:glisses': 'ti_FUZZz_7k',
   /* séance F */
   sumo: 'HahGczZ4un4', curtsy: 'RjeUXMZg5Po', hydrant: 'osIjsoneQGA', clam: '2mMuZk69yCo', pontmarche: '8-invS7-Ugo', adducteurs: 'ha1V5hEhB_E', dips: 'FJPiRKf7-xA', deadbug: 'zJMNbNYYrsY', perinee: 'pvOrsk72rIQ', elevlat: 'zsFbSKCK4Hw',
-  /* routine au lit (cou avancé) et course */
+  /* routine au lit (syndrome croisé) et course */
   l_menton: 'jgz-32qjpOg', l_tete: 'XllKsm6iaF4', l_ouvert: '_KZXvQsxb_Q', l_w: 'tl9GV1DjwYs', 'c:course': 'Wj7U2A5FS1Y' };
 /* versions avec haltères ou élastique : même mouvement que l'exercice de base, on reprend sa vidéo */
-const DEMO_SAME = { hipthrust_h: 'hipthrust', hipthrust_b: 'hipthrust', splitsquat_h: 'splitsquat', splitsquat_b: 'splitsquat', mollets_t_h: 'mollets_t', frogpump_h: 'frogpump', rdl_h: 'rdl', rdl_b: 'rdl', fente_h: 'fente', fente_b: 'fente', rotext_h: 'rotext', mollets_f_h: 'mollets_f', sumo_h: 'sumo', sumo_b: 'sumo', curtsy_h: 'curtsy', hydrant_b: 'hydrant', clam_b: 'clam', elevlat_h: 'elevlat', elevlat_b: 'elevlat' };
+const DEMO_SAME = { l_y: 'yausol', hipthrust_h: 'hipthrust', hipthrust_b: 'hipthrust', splitsquat_h: 'splitsquat', splitsquat_b: 'splitsquat', mollets_t_h: 'mollets_t', frogpump_h: 'frogpump', rdl_h: 'rdl', rdl_b: 'rdl', fente_h: 'fente', fente_b: 'fente', rotext_h: 'rotext', mollets_f_h: 'mollets_f', sumo_h: 'sumo', sumo_b: 'sumo', curtsy_h: 'curtsy', hydrant_b: 'hydrant', clam_b: 'clam', elevlat_h: 'elevlat', elevlat_b: 'elevlat' };
 const demoMine = () => (S.settings.demo && typeof S.settings.demo === 'object') ? S.settings.demo : {};
 const demoVia = (id) => (!demoMine()[id] && !DEMO[id] && DEMO_SAME[id]) || '';
 const demoId = (id) => demoMine()[id] || DEMO[id] || (demoVia(id) ? demoMine()[demoVia(id)] || DEMO[demoVia(id)] : '') || '';
@@ -2835,7 +2829,7 @@ cloudInit();
 })();
 </script>
 <script>
-const APLOMB_VER = 16;
+const APLOMB_VER = 17;
 if ('serviceWorker' in navigator) {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloading = false;
   window.addEventListener('load', () => {
