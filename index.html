@@ -896,13 +896,33 @@ const MICRO = [
   { fig: 'mollets_t', t: 'Pointes de pieds', target: 'Mollets', dose: '10 fois', how: 'Monte sur la pointe des pieds, redescends lentement.', segs: [{ l: '10 montées', s: 15 }] },
   { fig: 'p_hipstand', t: 'Fléchisseurs de hanche', target: 'Psoas, droit fémoral', dose: '15 s par côté', how: "Debout, une jambe derrière, fesse serrée, bassin basculé vers l'arrière.", segs: [{ l: 'Jambe gauche derrière', s: 15 }, { l: 'Jambe droite derrière', s: 15 }] },
 ];
-/* Routine au lit : syndrome croisé du haut (tête en avant, épaules enroulées), 3 exercices, 6 min, au réveil ou au coucher.
-   On étire ce qui tire vers l'avant (pectoraux), puis on renforce ce qui tient en arrière (muscles profonds du cou, bas des trapèzes). */
-const LIT = [
-  { fig: 'l_ouvert', t: 'Poitrine ouverte sur une serviette roulée', target: 'Étire les pectoraux, ouvre le haut du dos', dose: '1\u00a0min\u00a030', how: "Roule une serviette ou un pagne en boudin et allonge-toi dessus, dans la longueur de la colonne, de la tête au milieu du dos. Genoux pliés, menton un peu rentré. Bras ouverts en «\u00a0W\u00a0», paumes vers le haut : laisse les épaules descendre vers le lit et respire lentement. Puis monte les bras en «\u00a0Y\u00a0», sans cambrer.", segs: [{ l: 'Bras en W, respire lentement', s: 60 }, { l: 'Bras en Y, au-dessus de la tête', s: 30 }] },
-  { fig: 'l_menton', t: 'Double menton, sur le dos', target: 'Renforce les muscles profonds du cou', dose: '10\u00a0×\u00a010\u00a0s', how: "Retire la serviette. Sur le dos, sans oreiller, genoux pliés. Rentre le menton comme pour faire un double menton : l'arrière de la tête glisse sur le lit sans se soulever, le devant du cou reste détendu. Tiens 10\u00a0s en respirant, relâche. Quand c'est facile, décolle en plus la tête de 2\u00a0cm en gardant le double menton.", segs: holdRest(10, 10, 4) },
-  { fig: 'l_y', t: '«\u00a0Y\u00a0» à plat ventre, menton rentré', target: 'Renforce le bas des trapèzes : épaules en arrière et en bas', dose: '2\u00a0×\u00a010', how: "À plat ventre, front posé sur une petite serviette, menton rentré. Bras tendus en «\u00a0Y\u00a0» au-dessus de la tête, pouces vers le plafond. Descends les omoplates vers les poches arrière, puis décolle les bras du lit de quelques centimètres. Tiens 2\u00a0s, repose. Le cou reste long, les épaules loin des oreilles.", segs: [{ l: 'Série 1 · 10 «\u00a0Y\u00a0», 2 s en haut', s: 45 }, { l: 'Relâche', s: 15, rest: true }, { l: 'Série 2 · 10 «\u00a0Y\u00a0», 2 s en haut', s: 45 }] },
+/* Routine au lit contre le syndrome croisé du haut (tête en avant, épaules enroulées, haut du dos arrondi) : 3 exercices, 6 min, au réveil ou au coucher.
+   1. Ouvrir l'avant : pectoraux et haut du dos sur une serviette roulée ; la respiration lente détend les muscles du cou qui aident à respirer (scalènes, trapèze supérieur).
+   2. Fléchisseurs profonds du cou : flexion cranio-cervicale, 10 × 10 s (protocole de Jull). C'est l'exercice qui améliore le mieux la tenue de la tête en position assise.
+   3. Toute la chaîne arrière en un exercice : cobra menton rentré (érecteurs du haut du dos, trapèzes moyen et inférieur, rhomboïdes, rotateurs externes, fessiers).
+   Le niveau monte tous les 14 jours de routine faits : le bras de levier s'allonge (bras le long du corps, puis en W, puis en Y) et, au niveau 3, la tête se décolle. */
+const LIT_STEP = 14;
+const litDays = () => Object.values((S.habits && S.habits.days) || {}).filter((h) => h && h.posture).length;
+const litLvl = () => Math.min(3, 1 + Math.floor(litDays() / LIT_STEP));
+/* Répétitions guidées à la voix : à plat ventre, on ne voit pas l'écran. Un nombre = monte et tiens ; le son doux = repose. */
+const repsGuided = (n, up, down, set) => { const out = []; for (let i = 1; i <= n; i++) { out.push({ l: `Série ${set} · monte et tiens · ${i} sur ${n}`, s: up, v: i === 1 ? 'Monte. 1' : i === n ? `${i}, dernière` : String(i) }); if (i < n) out.push({ l: 'Repose', s: down, rest: true }); } return out; };
+/* Niveau 3 du double menton : d'abord le petit « oui » (5 s), puis la tête décollée (5 s) ; la voix annonce chaque temps. */
+const chinLift = (n) => { const out = []; for (let i = 1; i <= n; i++) { out.push({ l: `Petit «\u00a0oui\u00a0» · ${i} sur ${n}`, s: 5, v: i === 1 ? 'Petit oui. 1' : String(i) }, { l: 'Décolle la tête de 1 cm', s: 5, v: 'Décolle' }); if (i < n) out.push({ l: 'Relâche', s: 4, rest: true }); } return out; };
+const cobraSegs = () => [{ l: 'Mets-toi à plat ventre, coussin sous le ventre', s: 10, rest: true }, ...repsGuided(8, 3, 3, 1), { l: 'Relâche et respire', s: 20, rest: true }, ...repsGuided(8, 3, 3, 2)];
+const LIT_OPEN = { fig: 'l_ouvert', t: 'Poitrine ouverte sur une serviette roulée', target: 'Étire les pectoraux, ouvre le haut du dos, détend le cou', dose: '1\u00a0min\u00a040', how: "Roule serré une serviette ou un pagne et allonge-toi dessus, dans la longueur de la colonne, de la tête au milieu du dos. Genoux pliés, menton un peu rentré. Bras en «\u00a0W\u00a0», paumes vers le haut : laisse les épaules tomber vers le lit. Respire par le ventre et les côtes : inspire 4\u00a0s par le nez, expire 6\u00a0s, épaules immobiles. Puis 8\u00a0«\u00a0anges\u00a0» : glisse lentement les bras de W en Y et reviens, le dos des mains près du lit, sans cambrer. Matelas très mou\u00a0? Fais-le au sol, sur un pagne.", segs: [{ l: 'Allonge-toi sur la serviette roulée', s: 10, rest: true }, { l: 'Bras en W, respire lentement par le ventre', s: 60 }, { l: '8 anges lents, de W en Y et retour', s: 40 }] };
+const LIT_CHIN = [
+  { fig: 'l_menton', t: 'Double menton, sur le dos', target: 'Muscles profonds du cou, qui ramènent la tête en arrière', dose: '10\u00a0×\u00a010\u00a0s', how: "Retire la serviette. Sur le dos, genoux pliés, sans oreiller. Front et menton à la même hauteur : si le menton pointe vers le plafond, glisse la serviette pliée sous la tête. Fais un tout petit «\u00a0oui\u00a0» : le menton descend vers la gorge, l'arrière de la tête glisse sur le lit sans se soulever. Tiens 10\u00a0s en respirant. Deux doigts sur le devant du cou : il reste mou. S'il durcit, fais un «\u00a0oui\u00a0» plus petit. Langue au palais, mâchoire détendue.", segs: [{ l: 'Retire la serviette, tête à plat', s: 10, rest: true }, ...holdRest(10, 10, 4)] },
+  { fig: 'l_tete', t: 'Double menton, tête décollée', target: 'Muscles profonds du cou, en endurance', dose: '10\u00a0×\u00a010\u00a0s', how: "Retire la serviette. Sur le dos, genoux pliés, front et menton à la même hauteur. Fais le petit «\u00a0oui\u00a0» du double menton et tiens 5\u00a0s, puis décolle la tête de 1\u00a0cm, juste de quoi glisser une feuille, encore 5\u00a0s, le menton toujours rentré. Respire. Si le menton avance ou si le cou tremble, repose la tête et garde le simple «\u00a0oui\u00a0».", segs: [{ l: 'Retire la serviette, tête à plat', s: 10, rest: true }, ...chinLift(10)] },
 ];
+const COBRA_T = 'Redresse le haut du dos, ramène les épaules en arrière';
+const COBRA_D = '2\u00a0×\u00a08, 3\u00a0s en haut';
+const LIT_COBRA = [
+  { fig: 'l_cobra', t: 'Cobra à plat ventre, menton rentré', target: COBRA_T, dose: COBRA_D, how: "Coussin sous le ventre, front sur la serviette pliée, bras le long du corps. Serre les fesses, rentre un peu le ventre, rentre le menton. Décolle la tête et le haut de la poitrine de 2 à 3\u00a0cm, regard vers le lit : les omoplates glissent vers les poches arrière, les bras se soulèvent, pouces vers le plafond. Tiens 3\u00a0s en respirant, repose. C'est le haut du dos qui travaille : si les reins tirent, monte moins haut.", segs: cobraSegs() },
+  { fig: 'l_cobw', t: 'Cobra bras en «\u00a0W\u00a0», menton rentré', target: COBRA_T, dose: COBRA_D, how: "Coussin sous le ventre, front sur la serviette pliée. Bras en «\u00a0W\u00a0» : coudes pliés près des côtes, mains à hauteur des épaules. Serre les fesses, rentre un peu le ventre, rentre le menton. Décolle la tête, le haut de la poitrine, les coudes et les mains de 2 à 3\u00a0cm, regard vers le lit : les omoplates glissent vers les poches arrière, pouces vers le plafond. Tiens 3\u00a0s en respirant, repose. Trop dur\u00a0? Bras le long du corps.", segs: cobraSegs() },
+  { fig: 'l_coby', t: 'Cobra bras en «\u00a0Y\u00a0», menton rentré', target: COBRA_T, dose: COBRA_D, how: "Coussin sous le ventre, front sur la serviette pliée, bras tendus en «\u00a0Y\u00a0» au-dessus de la tête, pouces vers le plafond. Serre les fesses, rentre un peu le ventre, rentre le menton. Descends d'abord les omoplates vers les poches arrière, puis décolle la tête, le haut de la poitrine et les bras de 2 à 3\u00a0cm, regard vers le lit, épaules loin des oreilles. Tiens 3\u00a0s en respirant, repose. Trop dur\u00a0? Bras en «\u00a0W\u00a0».", segs: cobraSegs() },
+];
+function litList(lv) { const L = lv || litLvl(); return [LIT_OPEN, LIT_CHIN[L >= 3 ? 1 : 0], LIT_COBRA[L - 1]]; }
+const LIT_ALL = [LIT_OPEN, ...LIT_CHIN, ...LIT_COBRA];
 /* ---------- Cardio : séances guidées, avec ou sans sauts ---------- */
 const CM = {
   marche: { fig: 'c_marche', t: 'Marche genoux hauts', target: 'Cœur, fessiers, abdos', how: "Sur place, monte les genoux à hauteur de hanche en alternance, bras qui accompagnent, dos droit. Pose le pied doucement, sans taper." },
@@ -979,7 +999,7 @@ function courseGuide() {
   <h3>La course</h3>
   <ul class="plain"><li>13 étapes, de 8 fois 1 min de course à 30 min sans t'arrêter.</li><li>Après chaque course, l'appli te demande comment c'était : facile ou juste bien, étape suivante ; trop dur, même étape.</li><li>Allure : tu dois pouvoir dire une phrase courte.</li><li>Après 17 h, jamais aux heures chaudes, avec un verre d'eau avant de partir.</li></ul>
   <h3>La posture</h3>
-  <ul class="plain"><li>Routine au lit, au réveil : 3 exercices contre le syndrome croisé (tête en avant, épaules enroulées). Poitrine ouverte sur une serviette, double menton, « Y » à plat ventre.</li><li>Micro-pauses : 75 s toutes les 50 min d'étude (onglet Posture, mode étude).</li><li>Livre ou écran à hauteur des yeux, et pas d'étude couchée.</li></ul>`;
+  <ul class="plain"><li>Routine au lit, au réveil : 3 exercices contre le syndrome croisé (tête en avant, épaules enroulées). Poitrine ouverte sur une serviette, double menton, cobra à plat ventre. Le niveau monte toutes les 2 semaines de routine.</li><li>Micro-pauses : 75 s toutes les 50 min d'étude (onglet Posture, mode étude).</li><li>Livre ou écran à hauteur des yeux, et pas d'étude couchée.</li></ul>`;
 }
 function courseTrophies() {
   const vals = Object.values(S.habits.days); const runs = vals.filter((h) => h.run).length; const best = Math.max(0, ...vals.map((h) => h.run || 0));
@@ -1465,9 +1485,12 @@ Object.assign(POSES, {
   l_tete: [BACK, mixP(BACK, { h: [12, 58.5], n: [21, 65] })],
   l_ouvert: [mixP(BACK, { e: [27, 60], w: [22, 53] }), mixP(BACK, { e: [24, 70.5], w: [15, 71] })],
   l_w: [mixP(PRONE, { e: [53, 70], w: [61, 70.5] }), mixP(PRONE, { e: [53, 64], w: [61, 63] })],
+  /* cobra menton rentré : la tête et le haut de la poitrine se décollent, la tête reste dans l'axe ; les bras suivent */
+  l_cobra: [mixP(PRONE, { e: [49.5, 70.4], w: [40, 70.6] }), mixP(PRONE, { h: [69, 62.4], n: [60, 64.6], e: [49.5, 61.6], w: [40.5, 59.6] })],
+  l_cobw: [mixP(PRONE, { e: [53, 70], w: [61, 70.5] }), mixP(PRONE, { h: [69, 62.4], n: [60, 64.6], e: [53, 61], w: [61, 59.4] })],
+  l_coby: [PRONE, mixP(PRONE, { h: [69, 62.4], n: [60, 64.6], e: [69.5, 60.2], w: [78.5, 56.8] })],
 });
-POSES.l_y = POSES.yausol; // « Y » à plat ventre : même mouvement que le Y au sol
-Object.assign(FIG_MAT, { l_menton: 1, l_tete: 1, l_ouvert: 1, l_w: 1, l_y: 1 });
+Object.assign(FIG_MAT, { l_menton: 1, l_tete: 1, l_ouvert: 1, l_w: 1, l_cobra: 1, l_cobw: 1, l_coby: 1 });
 const V = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, k) => [a[0] * k, a[1] * k], len: (a) => Math.hypot(a[0], a[1]) || 1 };
 V.norm = (a) => V.mul(a, 1 / V.len(a));
 function figFill(o) {
@@ -1701,13 +1724,14 @@ function studyHTML() {
     <div class="btn-row"><button class="btn primary" data-action="study-start">Lancer ${m} min d'étude</button><button class="btn" data-action="pause-start">Micro-pause maintenant</button></div>`;
 }
 function viewPosture() {
-  const h = getHab(keyOf()); const streak = postureStreak();
+  const h = getHab(keyOf()); const streak = postureStreak(); const lv = litLvl(); const left = LIT_STEP * lv - litDays();
   return `<div class="stack">
   <section class="sec-head"><p class="eyebrow">Posture</p><h1 class="h1">Tenir d'aplomb</h1><p class="lead">La posture se corrige surtout entre les séances : 3 exercices au lit chaque jour, 75 secondes toutes les 50 minutes, un poste de travail réglé.</p></section>
   <article class="card feature">
     <div class="row-between"><div><p class="eyebrow">Au lit · 3 exercices · 6 min</p><h2>Syndrome croisé : tête et épaules</h2></div><div class="streak"><b class="num">${streak}</b><span>${plural(streak, 'jour')} de suite</span></div></div>
-    <p class="small muted">Tête en avant et épaules enroulées : on étire ce qui tire vers l'avant, on renforce ce qui tient en arrière. Chaque jour, au réveil ou au coucher, sans oreiller, avec une serviette roulée.</p>
-    <ol class="ex-list">${LIT.map((r, i) => `<li>${figHTML(r.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(r.t)}</span><span class="muted small">${esc(r.dose)} · ${esc(r.target)}</span>${demoBtnHTML(r.mv || r.fig)}</div><span class="num ex-li-n">${i + 1}</span></li>`).join('')}</ol>
+    <p class="small muted">Tête en avant, épaules enroulées, haut du dos arrondi : on ouvre l'avant, puis on renforce le cou profond et tout l'arrière. Chaque jour, au réveil ou au coucher, avec une serviette et un coussin.</p>
+    <p class="small"><b>Niveau ${lv} sur 3</b>${lv < 3 ? ` · niveau ${lv + 1} dans ${left} ${plural(left, 'jour')} de routine` : ' · le plus haut'}</p>
+    <ol class="ex-list">${litList(lv).map((r, i) => `<li>${figHTML(r.fig, 'sm')}<div class="ex-li-b"><span class="ex-li-name">${esc(r.t)}</span><span class="muted small">${esc(r.dose)} · ${esc(r.target)}</span>${demoBtnHTML(r.mv || r.fig)}</div><span class="num ex-li-n">${i + 1}</span></li>`).join('')}</ol>
     <button class="btn primary block" data-action="lit-start">${h.posture ? 'Refaire la routine au lit' : 'Commencer la routine au lit'}</button>
     ${h.posture ? '<p class="small ok-txt">Faite aujourd\'hui.</p>' : ''}
   </article>
@@ -1871,8 +1895,8 @@ function diagGuide() {
   <tr><td>Hanches</td><td>Psoas-iliaque, droit fémoral</td><td>Grand et moyen fessier, transverse de l'abdomen</td></tr>
   </tbody></table></div>
   <h3>Stratégie, dans cet ordre</h3>
-  <ol class="plain"><li>Relâcher ce qui tire vers l'avant : pectoraux, trapèze supérieur, fléchisseurs de hanche.</li><li>Rendre de la mobilité au haut du dos, en extension et en rotation.</li><li>Réveiller les muscles faibles : rentrer le menton, Y au sol, glissés au mur.</li><li>Les renforcer avec charge : environ 2 séries pour le dos pour 1 série de poussée.</li><li>Changer la journée : poste de travail et micro-pauses. C'est la moitié du résultat.</li></ol>
-  <p><b>La bosse de bison</b> a deux parts possibles. La part posturale, le haut du dos arrondi, s'améliore avec ce programme en 2 à 4 mois. Un coussinet graisseux ne fond pas avec des exercices ciblés ; s'il grossit, vois les signaux d'alerte.</p>`;
+  <ol class="plain"><li>Ouvrir l'avant : pectoraux et haut du dos sur la serviette roulée. La respiration lente par le ventre détend le trapèze supérieur et les scalènes, qui aident trop à respirer quand la tête avance.</li><li>Réveiller les fléchisseurs profonds du cou : le petit « oui » de la tête, 10 fois 10 secondes. C'est l'exercice le mieux étudié contre la tête en avant ; il étire aussi les sous-occipitaux.</li><li>Renforcer tout l'arrière d'un coup : le cobra menton rentré fait travailler les érecteurs du haut du dos (la bosse), les trapèzes moyen et inférieur, les rhomboïdes, les rotateurs externes et les fessiers. Les bras passent du long du corps au W puis au Y.</li><li>Hanches : l'étirement des fléchisseurs de hanche est dans les micro-pauses.</li><li>Changer la journée : poste de travail et micro-pauses. C'est la moitié du résultat.</li><li>Quand la musculation reprend : environ 2 séries de tirage pour 1 série de poussée.</li></ol>
+  <p><b>La bosse de bison</b> a deux parts possibles. La part posturale, le haut du dos arrondi, s'améliore avec ce programme en 2 à 4 mois : mesure « Tête – mur » chaque mois pour le voir. Un coussinet graisseux ne fond pas avec des exercices ciblés ; s'il grossit, vois les signaux d'alerte.</p>`;
 }
 function nutriGuide() {
   const w = S.settings.weightKg || 60; const bmr = 10 * w + 6.25 * 171 - 5 * 25 - 161;
@@ -2200,8 +2224,8 @@ function ovSummary() {
 /* ---------- Routine et micro-pauses guidées ---------- */
 const RING_C = 2 * Math.PI * 54;
 function gpStart(kind, cid) {
-  const list = kind === 'routine' ? ROUTINE : kind === 'lit' ? LIT : kind === 'run' ? runSteps(runLvl()) : kind === 'cardio' ? CARDIO[cid].steps : MICRO;
-  GP = { kind, cid, list, lvl: runLvl(), i: 0, j: 0, paused: false, remaining: 0, done: false, started: Date.now(), segEnd: Date.now() + list[0].segs[0].s * 1000 };
+  const list = kind === 'routine' ? ROUTINE : kind === 'lit' ? litList() : kind === 'run' ? runSteps(runLvl()) : kind === 'cardio' ? CARDIO[cid].steps : MICRO;
+  GP = { kind, cid, list, lvl: runLvl(), litLv: kind === 'lit' ? litLvl() : 0, i: 0, j: 0, paused: false, remaining: 0, done: false, started: Date.now(), segEnd: Date.now() + list[0].segs[0].s * 1000 };
   UI.overlay = 'guided'; audio(); renderOverlay(); say(`${list[0].t}. ${list[0].segs[0].l}.`);
 }
 function gpAdvance() {
@@ -2209,7 +2233,7 @@ function gpAdvance() {
   if (GP.j >= st.segs.length) { GP.i++; GP.j = 0; if (GP.i >= GP.list.length) { gpFinish(); return; } chime('step'); }
   else chime(GP.list[GP.i].segs[GP.j].rest ? 'soft' : 'tick');
   GP.segEnd = Date.now() + GP.list[GP.i].segs[GP.j].s * 1000;
-  { const st2 = GP.list[GP.i]; const sg = st2.segs[GP.j]; if (GP.j === 0) say(`${st2.t}. ${sg.l}.`); else if (sg.s >= 10) say(sg.l); }
+  { const st2 = GP.list[GP.i]; const sg = st2.segs[GP.j]; if (GP.j === 0) say(`${st2.t}. ${sg.l}.`); else if (sg.v) say(sg.v); else if (sg.s >= 10) say(sg.l); }
   renderOverlay({ keep: true });
 }
 function gpFinish() {
@@ -2227,7 +2251,7 @@ function ovGuided() {
   const label = G.kind === 'routine' ? 'Routine debout' : G.kind === 'lit' ? 'Routine au lit' : G.kind === 'run' ? 'Course à la Corniche' : G.kind === 'cardio' ? CARDIO[G.cid].name : 'Micro-pause';
   if (G.done) {
     const resume = G.kind === 'pause' && S.study && S.study.fired ? `<button class="btn plumb block" data-action="study-start">Reprendre ${S.study.mins} min d'étude</button>` : '';
-    const sub = G.kind === 'run' ? `Étape ${G.lvl + 1} sur ${RUN.length} · ${G.mins || 0} min.` : G.kind === 'cardio' ? `+${G.mins || 0} min de cardio · ${cardioWeek()} min sur 150 cette semaine.` : (G.kind === 'routine' || G.kind === 'lit') ? `Routine : ${postureStreak()} ${plural(postureStreak(), 'jour')} de suite.` : `${getHab(keyOf()).pauses || 0} micro-pause(s) sur 4 aujourd'hui.`;
+    const sub = G.kind === 'run' ? `Étape ${G.lvl + 1} sur ${RUN.length} · ${G.mins || 0} min.` : G.kind === 'cardio' ? `+${G.mins || 0} min de cardio · ${cardioWeek()} min sur 150 cette semaine.` : (G.kind === 'routine' || G.kind === 'lit') ? `Routine : ${postureStreak()} ${plural(postureStreak(), 'jour')} de suite.${G.kind === 'lit' && litLvl() > G.litLv ? ` Niveau ${litLvl()} débloqué : à la prochaine routine, ${litLvl() === 2 ? 'cobra bras en W' : 'cobra bras en Y et tête décollée'}.` : ''}` : `${getHab(keyOf()).pauses || 0} micro-pause(s) sur 4 aujourd'hui.`;
     return `<header class="ov-head"><div class="wrap"><div class="ov-row"><div class="ov-title"><p class="eyebrow">${label}</p><h2>Terminé</h2></div><button class="icon-btn" data-action="gp-close" aria-label="Fermer">${ICON.x}</button></div></div></header>
     <div class="ov-body"><div class="wrap stack"><section class="card feature center"><h1 class="h1">${G.kind === 'routine' || G.kind === 'lit' ? 'Routine faite' : G.kind === 'run' ? 'Course faite' : G.kind === 'cardio' ? 'Cardio fait' : 'Micro-pause faite'}</h1><p class="muted">${sub}</p></section>${G.kind === 'run' ? runFeelHTML(G) : ''}${resume}</div></div>
     <footer class="ov-foot"><div class="wrap"><button class="btn primary block" data-action="gp-close">Fermer</button></div></footer>`;
@@ -2307,16 +2331,16 @@ const DEMO = { sauts: 'c2LBofIzUqs', hipthrust: '9Wma4mC8wpw', splitsquat: 'k4VW
   /* séance F */
   sumo: 'HahGczZ4un4', curtsy: 'RjeUXMZg5Po', hydrant: 'osIjsoneQGA', clam: '2mMuZk69yCo', pontmarche: '8-invS7-Ugo', adducteurs: 'ha1V5hEhB_E', dips: 'FJPiRKf7-xA', deadbug: 'zJMNbNYYrsY', perinee: 'pvOrsk72rIQ', elevlat: 'zsFbSKCK4Hw',
   /* routine au lit (syndrome croisé) et course */
-  l_menton: 'jgz-32qjpOg', l_tete: 'XllKsm6iaF4', l_ouvert: '_KZXvQsxb_Q', l_w: 'tl9GV1DjwYs', 'c:course': 'Wj7U2A5FS1Y' };
+  l_menton: 'jgz-32qjpOg', l_tete: 'XllKsm6iaF4', l_ouvert: '_KZXvQsxb_Q', l_w: 'tl9GV1DjwYs', l_cobra: 'zibiNwG8fhM', 'c:course': 'Wj7U2A5FS1Y' };
 /* versions avec haltères ou élastique : même mouvement que l'exercice de base, on reprend sa vidéo */
-const DEMO_SAME = { l_y: 'yausol', hipthrust_h: 'hipthrust', hipthrust_b: 'hipthrust', splitsquat_h: 'splitsquat', splitsquat_b: 'splitsquat', mollets_t_h: 'mollets_t', frogpump_h: 'frogpump', rdl_h: 'rdl', rdl_b: 'rdl', fente_h: 'fente', fente_b: 'fente', rotext_h: 'rotext', mollets_f_h: 'mollets_f', sumo_h: 'sumo', sumo_b: 'sumo', curtsy_h: 'curtsy', hydrant_b: 'hydrant', clam_b: 'clam', elevlat_h: 'elevlat', elevlat_b: 'elevlat' };
+const DEMO_SAME = { l_cobw: 'l_w', l_coby: 'yausol', hipthrust_h: 'hipthrust', hipthrust_b: 'hipthrust', splitsquat_h: 'splitsquat', splitsquat_b: 'splitsquat', mollets_t_h: 'mollets_t', frogpump_h: 'frogpump', rdl_h: 'rdl', rdl_b: 'rdl', fente_h: 'fente', fente_b: 'fente', rotext_h: 'rotext', mollets_f_h: 'mollets_f', sumo_h: 'sumo', sumo_b: 'sumo', curtsy_h: 'curtsy', hydrant_b: 'hydrant', clam_b: 'clam', elevlat_h: 'elevlat', elevlat_b: 'elevlat' };
 const demoMine = () => (S.settings.demo && typeof S.settings.demo === 'object') ? S.settings.demo : {};
 const demoVia = (id) => (!demoMine()[id] && !DEMO[id] && DEMO_SAME[id]) || '';
 const demoId = (id) => demoMine()[id] || DEMO[id] || (demoVia(id) ? demoMine()[demoVia(id)] || DEMO[demoVia(id)] : '') || '';
 const ytId = (txt) => { const m = String(txt || '').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/) || String(txt || '').trim().match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : ''; };
 const demoCM = (id) => (/^c:/.test(id) && CM[id.slice(2)]) || null;
 const demoWarm = (id) => { const i = WARM_VID.indexOf(id); return i >= 0 ? WARMUP[i][0] : ''; };
-const demoName = (id) => (EX[id] && EX[id].name) || (demoCM(id) || {}).t || demoWarm(id) || (ROUTINE.concat(MICRO, LIT).find((r) => r.fig === id) || {}).t || id;
+const demoName = (id) => (EX[id] && EX[id].name) || (demoCM(id) || {}).t || demoWarm(id) || (ROUTINE.concat(MICRO, LIT_ALL).find((r) => r.fig === id) || {}).t || id;
 const ytSearch = (id) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(demoName(id) + (demoCM(id) ? ' cardio tuto' : demoWarm(id) ? ' échauffement' : ' exercice tuto'));
 function demoHTML(id, compact, fig) {
   fig = fig || id;
@@ -2829,7 +2853,7 @@ cloudInit();
 })();
 </script>
 <script>
-const APLOMB_VER = 17;
+const APLOMB_VER = 18;
 if ('serviceWorker' in navigator) {
   const hadCtrl = !!navigator.serviceWorker.controller; let reloading = false;
   window.addEventListener('load', () => {
